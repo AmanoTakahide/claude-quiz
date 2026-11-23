@@ -1566,13 +1566,13 @@
     var lh = lastHist(s);
     if (!lh) return { add: 0, mult: 1, why: [] };
     if (lh.unk) return { add: 5, mult: 1, why: ["前回はわからなかった"] };
-    if (lh.ok && lh.conf != null && lh.conf <= 1) return { add: lh.conf === 0 ? 5 : 3, mult: 1, why: ["まぐれ正解の疑い"] };
+    if (lh.ok && lh.conf === 0) return { add: 5, mult: 1, why: ["自信なしで正解（まぐれの疑い）"] };   // 「いまひとつ」の正解は、疑わない（ほぼ合っている印）
     if (!lh.ok && lh.conf === 2) return { add: 7, mult: 1, why: ["自信ありで不正解（思い込みの疑い）"] };
     if (lh.ok && lh.conf === 2) return { add: 0, mult: 0.6, why: [] };
     return { add: 0, mult: 1, why: [] };
   }
   // 復習の期限（間隔反復）: 「次に出す目安の間隔」と、「前回から、その何倍たったか（ratio）」を返す
-  function dueInfo(s, now, examTs) {
+  function dueInfo(s, now) {
     var lh = lastHist(s);
     if (!s || !lh) return null;
     var interval;
@@ -1585,14 +1585,11 @@
         if (e.ok && !e.unk && e.conf !== 0) streak++; else break;
       }
       interval = INTERVAL_DAYS[Math.min(Math.max(streak, 1) - 1, INTERVAL_DAYS.length - 1)];
-      if (lh.conf === 1) interval *= 0.6;                  // いまひとつの正解: 間隔を短めに
     }
-    // 試験日が近いときは、残り日数の半分を、間隔の上限にする
-    if (examTs && examTs > now) interval = Math.min(interval, Math.max(0.5, (examTs - now) / DAY_MS / 2));
     var elapsed = (now - (lh.ts || s.lastAt || now)) / DAY_MS;
     return { interval: interval, ratio: elapsed / interval };
   }
-  // 1問ごとの「選ばれやすさ（ポイント）」と、その理由。ctx = { axes, dacc, wmax, wts, now, examTs }
+  // 1問ごとの「選ばれやすさ（ポイント）」と、その理由。ctx = { axes, dacc, wmax, wts, now }
   function scoreWeight(dom, s, ctx) {
     var A = ctx.axes;
     var M = function (k) { return AXIS_MULT[A[k]]; };
@@ -1608,7 +1605,7 @@
       var ri = riskInfo(s);
       if (ri.add) { w += ri.add * M("sk"); if (M("sk") > 0) ri.why.forEach(function (x) { why.push(x); }); }
       else if (ri.mult !== 1) w *= Math.pow(ri.mult, M("sk"));
-      var di = dueInfo(s, ctx.now, ctx.examTs);
+      var di = dueInfo(s, ctx.now);
       if (di) {
         if (di.ratio >= 1) { w += (1 + Math.min(di.ratio - 1, 3) * 3) * M("du"); if (M("du") > 0) why.push("復習の期限が来ている"); }
         else w *= Math.pow(0.4 + 0.6 * Math.max(di.ratio, 0), M("du"));   // まだ早い問題は、後回し
@@ -1635,11 +1632,6 @@
     if (p.axes && typeof p.axes === "object") return normAxes(p.axes);
     var i = parseInt(p.rv, 10);
     return normAxes(PRESETS[isNaN(i) || i < 0 || i > 4 ? 2 : i]);   // 以前の「出題の傾向」の保存内容も読めるように
-  }
-  function examTimestamp() {
-    if (load(K_PREFS, {}).examAdj === false || !CFG.examDate) return 0;
-    var t = new Date(CFG.examDate + "T00:00:00").getTime();
-    return isNaN(t) ? 0 : t;
   }
   function modeLabel(v) {
     for (var i = 0; i < MODES.length; i++) if (MODES[i].v === v) return MODES[i].t.replace(/（.*）/, "");
@@ -1694,7 +1686,7 @@
       chosen = pickBlueprint(pool, n);
       chosen.forEach(function (q) { reasons[q.id] = ["配点に合わせた出題"]; });
     } else {
-      var ctx = { axes: curAxes, dacc: domainAccuracy(stats), wmax: maxWeight(), wts: WEIGHTS, now: Date.now(), examTs: examTimestamp() };
+      var ctx = { axes: curAxes, dacc: domainAccuracy(stats), wmax: maxWeight(), wts: WEIGHTS, now: Date.now() };
       var items = pool.map(function (q) { var r = scoreWeight(q.domain, stats[q.id], ctx); return { q: q, w: r.w, why: r.why }; });
       chosen = sampleWeighted(items, n).map(function (p) { reasons[p.q.id] = p.why; return p.q; });
     }
@@ -1731,9 +1723,9 @@
       if (unseen) bullets.push("まだ解いていない問題が " + unseen + " 問（全 " + total + " 問中）あります。");
       if (lastWrong) bullets.push("前回まちがえた問題が " + lastWrong + " 問あります。早めに復習すると、定着しやすくなります。");
       var shaky = ALLQ.filter(function (q) { var s = stats[q.id]; return s && s.last !== false && riskInfo(s).add > 0; }).length;
-      if (shaky) bullets.push("まぐれ正解の疑い・わからなかった問題が " + shaky + " 問あります（自信が低かった、または「わからない」を選んだ問題です）。");
-      var nowT = Date.now(), exT = examTimestamp();
-      var dueN = ALLQ.filter(function (q) { var s1 = stats[q.id]; var di = s1 && dueInfo(s1, nowT, exT); return di && di.ratio >= 1; }).length;
+      if (shaky) bullets.push("自信なしで正解（まぐれの疑い）・わからなかった問題が " + shaky + " 問あります（「自信なし」で正解した、または「わからない」を選んだ問題です）。");
+      var nowT = Date.now();
+      var dueN = ALLQ.filter(function (q) { var s1 = stats[q.id]; var di = s1 && dueInfo(s1, nowT); return di && di.ratio >= 1; }).length;
       if (dueN) bullets.push("復習の期限が来ている問題が " + dueN + " 問あります（前回から、目安の間隔があいた問題です）。");
       var dacc = domainAccuracy(stats), wmax = maxWeight(), weak = null, wp = 0;
       Object.keys(dacc).forEach(function (d) {
@@ -1866,7 +1858,7 @@
       { v: "all", t: "すべて" },
       { v: "retry", t: "未回答、または前回まちがえた問題だけ" },
       { v: "ever", t: "過去に1度でもまちがえた問題だけ" },
-      { v: "review", t: "復習候補だけ（まぐれ正解の疑い・わからなかった・まちがえた問題）" }
+      { v: "review", t: "復習候補だけ（自信なしで正解・わからなかった・まちがえた問題）" }
     ];
     var scopeRadios = scopes.map(function (sc) {
       var r = h("input", { type: "radio", name: "scope", value: sc.v });
@@ -1897,7 +1889,7 @@
     var AX_DEFS = [
       { k: "nw", t: "まだ解いていない問題" },
       { k: "ms", t: "まちがえた問題（前回・過去・正答率が低い）" },
-      { k: "sk", t: "自信のズレ（まぐれ正解・思い込み・わからない）" },
+      { k: "sk", t: "自信のズレ（自信なしで正解・思い込み・わからない）" },
       { k: "du", t: "復習の期限（忘れかけた頃に出す）" },
       { k: "dm", t: "苦手な分野" },
       { k: "wt", t: "配点の大きい分野" },
@@ -1926,12 +1918,6 @@
         quickUpdate();
       } })
     ]));
-    if (CFG.examDate) {
-      var exCb = h("input", { type: "checkbox" }); exCb.checked = prefs.examAdj !== false;
-      exCb.addEventListener("change", function () { mergePrefs({ examAdj: exCb.checked }); });
-      var left = Math.ceil((new Date(CFG.examDate + "T00:00:00").getTime() - Date.now()) / DAY_MS);
-      card.appendChild(h("label", { class: "check" }, [exCb, h("span", { text: "試験日（" + CFG.examDate + (left >= 0 ? "、あと " + left + " 日" : "") + "）に合わせて、復習の間隔を縮める" })]));
-    }
 
     // タイマーの設定（保存できます）
     var tm = loadTimer();
@@ -2144,7 +2130,7 @@
       if (wbox) card.insertBefore(wbox, hintEl);
       card.classList.add(ok ? "res-ok" : "res-ng");
       card.insertBefore(h("div", { class: "vbar " + (ok ? "ok" : "ng"), text: unk ? "わからない（不正解として記録します）。正解は " + answerLetters(q, shownOrder) : ok ? "✔ 正解です（" + answerLetters(q, shownOrder) + "）" : "✖ 不正解です。正解は " + answerLetters(q, shownOrder) }), card.firstChild);
-      if (ok && conf != null && conf <= 1) feedback.appendChild(h("p", { class: "hint", text: "正解ですが、自信が低かったので、まぐれの可能性があります。復習の候補に入れておきます。" }));
+      if (ok && conf === 0) feedback.appendChild(h("p", { class: "hint", text: "自信なしで正解でした。まぐれの可能性があるので、復習の候補に入れておきます。" }));
       if (!ok && !unk && conf === 2) feedback.appendChild(h("p", { class: "hint", text: "自信ありで不正解でした。思い込みの可能性があるので、解説をよく読んで、優先して復習します。" }));
       feedback.appendChild(explainBlock(q));
       if (q.deep || q.basics) feedback.appendChild(deepBlock(q));
