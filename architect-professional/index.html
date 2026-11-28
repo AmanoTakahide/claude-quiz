@@ -1367,7 +1367,7 @@
   function tbAskText(c) {
     return ["Claude の認定資格の勉強で、読み物の「" + c.title + "」を読みました。", "初心者にも分かるように、たとえ話を使って、このページの要点をもう一度、やさしく説明してください。わからない用語があれば、先に意味を教えてください。", "", "このページの話題:"].concat(c.goal.map(function (g) { return "・" + g; })).join("\n");
   }
-  /* ---------- ミニ確認（ページ末の○×・3択。結果はこの端末だけに保存し、そのページに表示する） ---------- */
+  /* ---------- ミニ確認（ページ末の2択。結果はこの端末だけに保存し、そのページに表示する） ---------- */
   var K_MINI = PREFIX + "Mini";
   function miniMap() { var m = load(K_MINI, {}); return m && typeof m === "object" ? m : {}; }
   function miniBlock(c) {
@@ -1378,22 +1378,22 @@
       while (box.firstChild) box.removeChild(box.firstChild);
       resetAnn();
       var sv0 = saved(), list = c.mini;
-      var done = list.filter(function (m, i) { return sv0[i] != null; }).length;
-      var good = list.filter(function (m, i) { return sv0[i] === m.answer; }).length;
+      var done = list.filter(function (m, i) { return sv0[m.q] != null; }).length;
+      var good = list.filter(function (m, i) { return sv0[m.q] === m.answer; }).length;
       box.appendChild(h("h3", { class: "tb-h", text: "ミニ確認（" + list.length + "問）" }));
       if (done) box.appendChild(h("p", { class: "small mres", text: "このページの結果：" + good + " / " + list.length + " 問 正解" }));
       list.forEach(function (m, qi) {
-        var sel = sv0[qi], answered = sel != null;
+        var sel = sv0[m.q], answered = sel != null;
         var qbox = h("div", { class: "mq" }, [h("p", { class: "mqt", text: "Q" + (qi + 1) + "．" + m.q })]);
         if (answered) qbox.appendChild(h("p", { class: "mverdict " + (sel === m.answer ? "ok" : "ng"), text: sel === m.answer ? "正解です" : "不正解です" }));
-        var row = h("div", { class: "mopts" + (!answered && m.options.length === 2 ? " two" : "") });
+        var row = h("div", { class: "mopts" + (!answered && m.options[0] === "○" ? " two" : "") });
         m.options.forEach(function (t, oi) {
           var isAns = oi === m.answer, isSel = oi === sel;
           var st = !answered ? "" : isAns ? " correct" : isSel ? " wrong" : "";
           var mk = !answered ? "" : isAns ? "✔ " : "✖ ";
           row.appendChild(h("button", { type: "button", class: "mopt" + st, text: mk + t, onclick: function () {
             if (answered) return;
-            var v = saved(); v[qi] = oi; store(v); draw();
+            var v = saved(); v[m.q] = oi; store(v); draw();
           } }));
           if (answered) row.appendChild(h("p", { class: "mr " + (isAns ? "ok" : "ng") }, [h("strong", { text: (isAns ? "正解の理由" : "ちがう理由") + (isSel ? "（あなたの回答）" : "") + "　" })].concat(annotate(m.reasons[oi]))));
         });
