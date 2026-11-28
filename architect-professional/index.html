@@ -524,6 +524,7 @@
     return arr;
   }
   function isWordCh(c) { return !!c && /[A-Za-z0-9_]/.test(c); }
+  function isKana(c) { return !!c && /[\u30A1-\u30F4\u30FC]/.test(c); }   // カタカナの単語の途中には、印を付けない
   // 文章の中の用語に、点線の印をつける（同じ用語は、問題ごとに最初の1回だけ）。ノードの配列を返す
   function annotate(text) {
     text = String(text == null ? "" : text);
@@ -537,7 +538,7 @@
         if (p < 0) return;
         var e = p + it.lw.length;
         var asciiStart = /[A-Za-z0-9_]/.test(it.lw.charAt(0)), asciiEnd = /[A-Za-z0-9_]/.test(it.lw.charAt(it.lw.length - 1));
-        var okB = !(asciiStart && isWordCh(text.charAt(p - 1))) && !(asciiEnd && isWordCh(text.charAt(e)));
+        var okB = !(asciiStart && isWordCh(text.charAt(p - 1))) && !(asciiEnd && isWordCh(text.charAt(e))) && !(isKana(it.lw.charAt(0)) && isKana(text.charAt(p - 1))) && !(isKana(it.lw.charAt(it.lw.length - 1)) && isKana(text.charAt(e)));
         var overlap = hits.some(function (h2) { return p < h2.e && e > h2.p; });
         if (okB && !overlap) { hits.push({ p: p, e: e, gi: it.gi }); annCtx[it.gi] = true; return; }
         from = p + 1;
@@ -1911,7 +1912,7 @@
       { t: "タイマーなし", f: function () { return { on: false }; } },
       { t: "ゆったり", f: function () { return { on: true, ans: 120, rev: 150 }; } },
       { t: "標準", f: function () { return loadTimer(); } },
-      { t: "本番ペース", f: function () { return { on: true, ans: 120, rev: 60 }; } },
+      { t: "本番ペース", f: function () { return { on: true, ans: 100, rev: 60 }; } },
       { t: "きびしめ", f: function () { return { on: true, ans: 60, rev: 90 }; } }
     ];
     var REVIEW_STEPS = ["新しい問題を中心に", "新しい問題を多めに", "ちょうどよく（おすすめ）", "復習を多めに", "復習を中心に"];
@@ -2048,7 +2049,7 @@
     card.appendChild(h("div", { class: "check" }, [h("span", { text: "解説を読む目標（1問あたり）" }), tRev, h("span", { text: "秒" })]));
     var presets = [
       { t: "標準（初期値）", a: TIMER_DEFAULT.ans, r: TIMER_DEFAULT.rev },
-      { t: "本番と同じペース", a: 120, r: 60 },
+      { t: "本番と同じペース", a: 100, r: 60 },
       { t: "きびしめ", a: 60, r: 90 }
     ];
     var prow = h("div", { class: "row", style: "margin:4px 0" }, [h("span", { class: "small", text: "かんたん設定:" })]);
@@ -2070,7 +2071,7 @@
       } }),
       tSaved
     ]));
-    card.appendChild(h("p", { class: "small", text: "目安: 本番は60問で120分（1問あたり2分）です。解説を読む時間は、本番にはないので、練習用の目標です。「はじめる」を押すと、この設定も保存されます。" }));
+    card.appendChild(h("p", { class: "small", text: "目安: 本番は70問（うち採点60問）で120分（1問あたり約1分40秒）です。解説を読む時間は、本番にはないので、練習用の目標です。「はじめる」を押すと、この設定も保存されます。" }));
     function readTimer() { return { on: tOn.checked, ans: clampSec(tAns.value, TIMER_DEFAULT.ans), rev: clampSec(tRev.value, TIMER_DEFAULT.rev) }; }
     [tOn, tAns, tRev].forEach(function (el) { el.addEventListener("input", function () { tSaved.textContent = ""; update(); }); });
 
