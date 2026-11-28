@@ -358,9 +358,12 @@
   .mini .mopts.two .mopt { text-align: center; font-size: 1.15rem; }
   .mini .mopt.correct { background: var(--okx); border: 2px solid var(--ok); }
   .mini .mopt.wrong { background: var(--ngx); border: 2px solid var(--ng); }
-  .mini .mverdict { margin: 0 0 8px; font-weight: 700; color: var(--ok); }
-  .mini .mverdict.ng { color: var(--ng); }
-  .mini .mr { margin: -2px 0 8px; padding: 6px 12px; border-left: 4px solid var(--line); border-radius: 6px; font-size: .88rem; }
+  .mini .mopt.dim { opacity: .62; }
+  .mini .mexp { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; }
+  .mini .mverdict { margin: 0 0 4px; font-weight: 700; color: var(--ok); }
+  .mini .mexp.ng .mverdict { color: var(--ng); }
+  .mini .mext { margin: 0; font-size: .92rem; }
+  .mini .mr { margin: 0 0 6px; padding: 6px 12px; border-left: 4px solid var(--line); border-radius: 6px; font-size: .88rem; }
   .mini .mr.ok { border-left-color: var(--ok); background: var(--ok-bg); }
   .mini .mres { margin-top: 0; font-weight: 700; }
 </style>
@@ -1383,21 +1386,34 @@
       box.appendChild(h("h3", { class: "tb-h", text: "ミニ確認（" + list.length + "問）" }));
       if (done) box.appendChild(h("p", { class: "small mres", text: "このページの結果：" + good + " / " + list.length + " 問 正解" }));
       list.forEach(function (m, qi) {
-        var sel = sv0[m.q], answered = sel != null;
+        var sel = sv0[m.q], answered = sel != null, ox = m.options[0] === "○";
+        var mark = function (oi) { return ox ? m.options[oi] : LET.charAt(oi); };
         var qbox = h("div", { class: "mq" }, [h("p", { class: "mqt", text: "Q" + (qi + 1) + "．" + m.q })]);
-        if (answered) qbox.appendChild(h("p", { class: "mverdict " + (sel === m.answer ? "ok" : "ng"), text: sel === m.answer ? "正解です" : "不正解です" }));
-        var row = h("div", { class: "mopts" + (!answered && m.options[0] === "○" ? " two" : "") });
+        // 1) 選択肢を並べる
+        var row = h("div", { class: "mopts" + (ox ? " two" : "") });
         m.options.forEach(function (t, oi) {
           var isAns = oi === m.answer, isSel = oi === sel;
-          var st = !answered ? "" : isAns ? " correct" : isSel ? " wrong" : "";
-          var mk = !answered ? "" : isAns ? "✔ " : "✖ ";
-          row.appendChild(h("button", { type: "button", class: "mopt" + st, text: mk + t, onclick: function () {
+          var st = !answered ? "" : isAns ? " correct" : isSel ? " wrong" : " dim";
+          var label = ox ? t : LET.charAt(oi) + "．" + t;
+          if (answered) label = (isAns ? "✔ " : isSel ? "✖ " : "") + label + (isSel ? "（あなたの回答）" : "");
+          row.appendChild(h("button", { type: "button", class: "mopt" + st, text: label, onclick: function () {
             if (answered) return;
             var v = saved(); v[m.q] = oi; store(v); draw();
           } }));
-          if (answered) row.appendChild(h("p", { class: "mr " + (isAns ? "ok" : "ng") }, [h("strong", { text: (isAns ? "正解の理由" : "ちがう理由") + (isSel ? "（あなたの回答）" : "") + "　" })].concat(annotate(m.reasons[oi]))));
         });
         qbox.appendChild(row);
+        if (answered) {
+          // 2) 解説
+          qbox.appendChild(h("div", { class: "mexp " + (sel === m.answer ? "ok" : "ng") }, [
+            h("p", { class: "mverdict", text: sel === m.answer ? "正解です" : "不正解です" }),
+            h("p", { class: "mext" }, annotate(m.explain))
+          ]));
+          // 3) 選択肢ごとの理由
+          qbox.appendChild(h("div", { class: "mrs" }, m.options.map(function (t, oi) {
+            var isAns = oi === m.answer;
+            return h("p", { class: "mr " + (isAns ? "ok" : "ng") }, [h("strong", { text: mark(oi) + (isAns ? "　正解の理由　" : "　ちがう理由　") })].concat(annotate(m.reasons[oi])));
+          })));
+        }
         box.appendChild(qbox);
       });
       if (done) box.appendChild(h("div", { class: "row" }, [h("button", { class: "ghost small", text: "ミニ確認をもう一度", onclick: function () { store(null); draw(); } })]));
