@@ -1,0 +1,44 @@
+{
+  "title": "Claude Architect Professional 練習問題",
+  "subtitle": "超入門の読み物と確認問題です。公式の試験問題ではありません。",
+  "storagePrefix": "claudeArchitectProQuiz",
+  "syncKey": "architectPro",
+  "domains": [
+    {
+      "name": "統合",
+      "weight": 21
+    },
+    {
+      "name": "ソリューション設計・アーキテクチャ",
+      "weight": 18
+    },
+    {
+      "name": "評価・テスト・最適化",
+      "weight": 17
+    },
+    {
+      "name": "ガバナンス・安全・リスク",
+      "weight": 16
+    },
+    {
+      "name": "モデル・プロンプト・コンテキスト設計",
+      "weight": 13
+    },
+    {
+      "name": "開発者生産性・運用支援",
+      "weight": 8
+    },
+    {
+      "name": "ステークホルダー・ライフサイクル",
+      "weight": 7
+    }
+  ],
+  "timer": {
+    "answerSec": 90,
+    "reviewSec": 180
+  },
+  "firebase": {
+    "apiKey": "AIzaSyD1xfrxa8GI1MG7HmV78iB-Bw4K8awo8tU",
+    "projectId": "claude-quiz-sync"
+  }
+}
