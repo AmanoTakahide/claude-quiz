@@ -358,9 +358,10 @@
   .mini .mopts.two .mopt { text-align: center; font-size: 1.15rem; }
   .mini .mopt.correct { background: var(--okx); border: 2px solid var(--ok); }
   .mini .mopt.wrong { background: var(--ngx); border: 2px solid var(--ng); }
-  .mini .mopt.dim { opacity: .6; }
-  .mini .mwhy { margin: 8px 0 0; padding: 8px 12px; border-left: 4px solid var(--ok); background: var(--ok-bg); border-radius: 6px; font-size: .9rem; }
-  .mini .mwhy.ng { border-left-color: var(--ng); background: var(--ng-bg); }
+  .mini .mverdict { margin: 0 0 8px; font-weight: 700; color: var(--ok); }
+  .mini .mverdict.ng { color: var(--ng); }
+  .mini .mr { margin: -2px 0 8px; padding: 6px 12px; border-left: 4px solid var(--line); border-radius: 6px; font-size: .88rem; }
+  .mini .mr.ok { border-left-color: var(--ok); background: var(--ok-bg); }
   .mini .mres { margin-top: 0; font-weight: 700; }
 </style>
 </head>
@@ -1364,7 +1365,7 @@
     return h("span");
   }
   function tbAskText(c) {
-    return ["Claude の認定資格の勉強で、読み物の「" + c.title + "」を読みました。", "初心者にも分かるように、たとえ話を使って、このページの要点をもう一度、やさしく説明してください。わからない用語があれば、先に意味を教えてください。", "", "このページの要点:"].concat(c.goal.map(function (g) { return "・" + g; })).join("\n");
+    return ["Claude の認定資格の勉強で、読み物の「" + c.title + "」を読みました。", "初心者にも分かるように、たとえ話を使って、このページの要点をもう一度、やさしく説明してください。わからない用語があれば、先に意味を教えてください。", "", "このページの話題:"].concat(c.goal.map(function (g) { return "・" + g; })).join("\n");
   }
   /* ---------- ミニ確認（ページ末の○×・3択。結果はこの端末だけに保存し、そのページに表示する） ---------- */
   var K_MINI = PREFIX + "Mini";
@@ -1384,17 +1385,19 @@
       list.forEach(function (m, qi) {
         var sel = sv0[qi], answered = sel != null;
         var qbox = h("div", { class: "mq" }, [h("p", { class: "mqt", text: "Q" + (qi + 1) + "．" + m.q })]);
-        var row = h("div", { class: "mopts" + (m.options.length === 2 ? " two" : "") });
+        if (answered) qbox.appendChild(h("p", { class: "mverdict " + (sel === m.answer ? "ok" : "ng"), text: sel === m.answer ? "正解です" : "不正解です" }));
+        var row = h("div", { class: "mopts" + (!answered && m.options.length === 2 ? " two" : "") });
         m.options.forEach(function (t, oi) {
-          var st = !answered ? "" : oi === m.answer ? " correct" : oi === sel ? " wrong" : " dim";
-          var mk = !answered ? "" : oi === m.answer ? "✔ " : oi === sel ? "✖ " : "";
+          var isAns = oi === m.answer, isSel = oi === sel;
+          var st = !answered ? "" : isAns ? " correct" : isSel ? " wrong" : "";
+          var mk = !answered ? "" : isAns ? "✔ " : "✖ ";
           row.appendChild(h("button", { type: "button", class: "mopt" + st, text: mk + t, onclick: function () {
             if (answered) return;
             var v = saved(); v[qi] = oi; store(v); draw();
           } }));
+          if (answered) row.appendChild(h("p", { class: "mr " + (isAns ? "ok" : "ng") }, [h("strong", { text: (isAns ? "正解の理由" : "ちがう理由") + (isSel ? "（あなたの回答）" : "") + "　" })].concat(annotate(m.reasons[oi]))));
         });
         qbox.appendChild(row);
-        if (answered) qbox.appendChild(h("p", { class: "mwhy " + (sel === m.answer ? "ok" : "ng") }, [h("strong", { text: (sel === m.answer ? "正解" : "不正解") + "　" })].concat(annotate(m.why))));
         box.appendChild(qbox);
       });
       if (done) box.appendChild(h("div", { class: "row" }, [h("button", { class: "ghost small", text: "ミニ確認をもう一度", onclick: function () { store(null); draw(); } })]));
@@ -1406,7 +1409,7 @@
     var box = h("div", { id: "tbtoc" }), card = h("div", { class: "card" });
     var rd = readMap(), done = TB.filter(function (c) { return rd[c.id]; }).length;
     card.appendChild(h("h2", { text: "読む（超入門）" }));
-    card.appendChild(h("p", { class: "tb-lead", text: "超入門の読み物です。1ページ 約1〜2分。図でざっくり全体をつかみ、ページの最後の「ミニ確認」で振り返ります。これだけで合格をねらうものではありません。点線の下線の言葉は、タップすると意味が出ます。" }));
+    card.appendChild(h("p", { class: "tb-lead", text: "超入門の読み物です。1ページ 約6〜7分。だらだら読んで、ぼんやり全体の感じをつかむためのものです。最後の「ミニ確認」で軽く振り返ります。覚えようとしなくて大丈夫。点線の下線の言葉は、タップすると意味が出ます。" }));
     card.appendChild(h("div", { class: "tb-prog" }, [h("div", { class: "bar" }, [h("div", { style: "width:" + pct(done, TB.length) + "%" })])]));
     card.appendChild(h("p", { class: "small", text: "読んだ " + done + " ／ 残り " + (TB.length - done) + " ページ（この端末の記録です）" }));
     var next = TB.filter(function (c) { return !rd[c.id]; })[0];
@@ -1442,7 +1445,7 @@
       isDone ? h("span", { class: "badge ok", text: "読了" }) : null
     ]));
     card.appendChild(h("h2", { class: "tb-title", text: c.title }));
-    card.appendChild(h("div", { class: "tb-goal" }, [h("strong", { text: "要点3行" }), h("ul", null, c.goal.map(function (g) { return h("li", { text: g }); }))]));
+    card.appendChild(h("div", { class: "tb-goal" }, [h("strong", { text: "このページの話" }), h("ul", null, c.goal.map(function (g) { return h("li", { text: g }); }))]));
     var body = h("div", { class: "tb-body" });
     c.sections.forEach(function (sec) {
       resetAnn();
