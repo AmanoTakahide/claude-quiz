@@ -1,6 +1,6 @@
 {
   "title": "Claude Architect Professional 練習問題",
-  "subtitle": "超入門の読み物と確認問題です。公式の試験問題ではありません。",
+  "subtitle": "読み物と練習問題です。公式の試験問題ではありません。",
   "storagePrefix": "claudeArchitectProQuiz",
   "syncKey": "architectPro",
   "domains": [
@@ -58,7 +58,7 @@
       "id": "middle",
       "name": "中級",
       "goal": "場面を読んで判断する",
-      "form": "3択・3〜4文の状況、惜しい選択肢"
+      "form": "3択・2〜4文の状況、惜しい選択肢"
     },
     {
       "id": "exam",
