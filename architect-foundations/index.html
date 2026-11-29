@@ -66,6 +66,18 @@
   .result-head { font-size: 1.1rem; font-weight: 700; }
   .explain { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--accent-weak); white-space: pre-wrap; }
   .explain .src { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
+  /* 解説の中の「Claudeの用語」と「たとえるなら」 */
+  .xl { display: block; white-space: normal; line-height: 1.75; }
+  .xl b { display: inline-block; font-size: .78rem; margin-right: 8px; color: var(--accent); }
+  .xl.point { margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; font-weight: 600; }
+  .xl.ana { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .tb-to { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-weight: 600; }
+  .tb-map { margin: 14px 0; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); padding: 10px 14px; }
+  .tb-map .mh { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .tb-map .mi { padding: 8px 0; border-top: 1px solid var(--line); line-height: 1.7; }
+  .tb-map .ma { font-size: .84rem; color: var(--muted); }
+  .tb-map .mb { font-weight: 700; }
+  .tb-map .md { font-size: .92rem; }
   .basics { margin-top: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line);
     border-left: 4px solid var(--accent); background: var(--card); white-space: pre-wrap; }
   .basics .bt { display: block; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
@@ -633,11 +645,20 @@
     box.appendChild(h("p", { class: "small", style: "margin-top:14px", text: "※ 公式の講座とドキュメントをもとに作った、自作の解説です。公式の見解ではありません。" }));
     return box;
   }
+  // 解説に添える行（point: どのClaudeの要素の話か ／ analogy: たとえ）。中身が無ければ null
+  function extraLine(cls, label, text) {
+    return text ? h("span", { class: "xl " + cls }, [h("b", { text: label })].concat(annotate(text))) : null;
+  }
   function explainBlock(q) {
+    var point = extraLine("point", "Claudeの用語", q.point);
+    var body = annotate(q.explain);
+    var ana = extraLine("ana", "たとえるなら", q.analogy);
     return h("div", { class: "explain" }, [
-      h("span", { class: "bt", text: "解説" })
-    ].concat(annotate(q.explain), [
-      h("span", { class: "src", text: "出典（講座）: " + q.src })
+      h("span", { class: "bt", text: "解説" }),
+      point
+    ].concat(body, [
+      ana,
+      h("span", { class: "src", text: "出典: " + q.src })
     ]));
   }
   // AIに質問: 質問文をコピーして、Claude を開く（開いた先の入力欄に事前入力されない場合は、貼り付けてください）
@@ -1375,7 +1396,18 @@
     if (b.term) return h("div", { class: "tb-box def" }, [h("div", { class: "tb-bt", text: "用語ボックス" })].concat(b.term.map(function (x) {
       return h("p", { class: "tb-tp" }, [h("strong", { text: x.t + "：" })].concat(annotate(x.d)));
     })));
-    if (b.analogy) return h("div", { class: "tb-box analogy" }, [h("div", { class: "tb-bt", text: "たとえるなら" })].concat(annotate(b.analogy)));
+    if (b.analogy) {
+      var body = annotate(b.analogy);
+      var to = b.to ? h("div", { class: "tb-to" }, ["Claudeでいうと："].concat(annotate(b.to))) : null;
+      return h("div", { class: "tb-box analogy" }, [h("div", { class: "tb-bt", text: "たとえるなら" })].concat(body, [to]));
+    }
+    if (b.map) return h("div", { class: "tb-map" }, [h("div", { class: "mh", text: "対応表" })].concat(b.map.map(function (x) {
+      return h("div", { class: "mi" }, [
+        h("div", { class: "ma", text: "このページの言い方：" + x.a }),
+        h("div", { class: "mb" }, ["→ "].concat(annotate(x.b))),
+        h("div", { class: "md" }, annotate(x.d))
+      ]);
+    })));
     if (b.note) return h("div", { class: "tb-box note" }, [h("div", { class: "tb-bt", text: "ここに注意" })].concat(annotate(b.note)));
     if (b.points) return h("ul", { class: "tb-ul" }, b.points.map(function (t) { return h("li", null, annotate(t)); }));
     if (b.flow) {
@@ -1428,7 +1460,9 @@
           // 2) 解説
           qbox.appendChild(h("div", { class: "mexp " + (sel === m.answer ? "ok" : "ng") }, [
             h("p", { class: "mverdict", text: sel === m.answer ? "正解です" : "不正解です" }),
-            h("p", { class: "mext" }, annotate(m.explain))
+            extraLine("point", "Claudeの用語", m.point),
+            h("p", { class: "mext" }, annotate(m.explain)),
+            extraLine("ana", "たとえるなら", m.analogy)
           ]));
           // 3) 選択肢ごとの理由
           qbox.appendChild(h("div", { class: "mrs" }, m.options.map(function (t, oi) {
