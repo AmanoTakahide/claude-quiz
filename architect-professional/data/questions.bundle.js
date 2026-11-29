@@ -215,11 +215,11 @@ window.QUESTION_SETS = [
         "options": [
           {
             "id": "a",
-            "t": "目的、状況、禁止事項、返してほしいものを伝える"
+            "t": "「あとはよろしく」とだけ伝える"
           },
           {
             "id": "b",
-            "t": "「あとはよろしく」とだけ伝える"
+            "t": "目的、状況、禁止事項、返してほしいものを伝える"
           }
         ],
         "answer": [
@@ -292,8 +292,8 @@ window.QUESTION_SETS = [
         "explain": "必要な分だけ渡すのが原則です。多いほど、誤用や乗っ取りの被害が大きくなり、選び間違いと費用も増えます。",
         "src": "試験ガイド v1.1 分野3（Least-Privilege / Authentication and Authorization）、準備コース2（integration patterns, least-privilege tool configuration）",
         "ox": {
-          "a": "必要な分に絞る考え方に合っています。",
-          "b": "被害の範囲が広がるので、誤りです。"
+          "a": "被害の範囲が広がるので、誤りです。",
+          "b": "必要な分に絞る考え方に合っています。"
         },
         "fixed": true,
         "point": "最小権限（least privilege）",
@@ -422,8 +422,8 @@ window.QUESTION_SETS = [
         "explain": "利用者の入力は自由に書けます。本人確認と権限は、サーバー側の認証の結果で判断します。",
         "src": "試験ガイド v1.1 分野3（Least-Privilege / Authentication and Authorization）、準備コース2（integration patterns, least-privilege tool configuration）",
         "ox": {
-          "a": "確かな根拠で判断でき、誘導に強くなります。",
-          "b": "なりすましで権限が広がってしまいます。"
+          "a": "なりすましで権限が広がってしまいます。",
+          "b": "確かな根拠で判断でき、誘導に強くなります。"
         },
         "point": "自己申告を権限の根拠にしない",
         "long": [
@@ -623,8 +623,8 @@ window.QUESTION_SETS = [
         "explain": "刻々と変わる値は、管理しているシステムにツールでその都度問い合わせます。",
         "src": "試験ガイド v1.1 分野3（Retrieval Architecture / Progressive Discovery / Binding Constraint）、準備コース1（Reference architectures, RAG, Context strategy）、準備コース2（caching）。文脈つきの検索とエージェント型検索は一般的な知識で補足（要確認）",
         "ox": {
-          "a": "常に最新の値にもとづいて答えられます。",
-          "b": "更新しても取り込みの間の変化は反映できません。"
+          "a": "更新しても取り込みの間の変化は反映できません。",
+          "b": "常に最新の値にもとづいて答えられます。"
         },
         "point": "変わる値はツールで取得",
         "long": [
@@ -761,8 +761,8 @@ window.QUESTION_SETS = [
         "explain": "何が足りないか（検索の漏れ、指示、能力）を調べ、効いて副作用の小さい手を選びます。",
         "src": "試験ガイド v1.1 分野3（Retrieval Architecture / Progressive Discovery / Binding Constraint）、準備コース1（Reference architectures, RAG, Context strategy）、準備コース2（caching）。文脈つきの検索とエージェント型検索は一般的な知識で補足（要確認）",
         "ox": {
-          "a": "原因に合う手を選ぶ考え方です。",
-          "b": "費用が増えても原因に届かないことがあります。"
+          "a": "費用が増えても原因に届かないことがあります。",
+          "b": "原因に合う手を選ぶ考え方です。"
         },
         "fixed": true,
         "point": "拘束する制約の特定",
@@ -960,8 +960,8 @@ window.QUESTION_SETS = [
         "explain": "サーキットブレーカーで一定時間は呼び出しを止め、代わりの道を使います。",
         "src": "試験ガイド v1.1 分野3（Production Reliability / Instrumentation）、準備コース2（POC to production, Reliability controls, Observability）。冪等キーは試験ガイドのサンプル解説の考え方にもとづき一般的な知識で説明",
         "ox": {
-          "a": "影響の広がりを抑え、回復を待てます。",
-          "b": "全員が待たされ、相手の回復も遅れます。"
+          "a": "全員が待たされ、相手の回復も遅れます。",
+          "b": "影響の広がりを抑え、回復を待てます。"
         },
         "point": "サーキットブレーカー",
         "long": [
@@ -1030,8 +1030,8 @@ window.QUESTION_SETS = [
         "explain": "もっともらしい誤りはエラーになりません。内容の指標や抜き取り、利用結果の記録で確かめます。",
         "src": "試験ガイド v1.1 分野3（Production Reliability / Instrumentation）、準備コース2（POC to production, Reliability controls, Observability）。冪等キーは試験ガイドのサンプル解説の考え方にもとづき一般的な知識で説明",
         "ox": {
-          "a": "中身を確かめる仕組みが必要という理解です。",
-          "b": "静かな誤りを見逃します。"
+          "a": "静かな誤りを見逃します。",
+          "b": "中身を確かめる仕組みが必要という理解です。"
         },
         "fixed": true,
         "point": "静かな失敗と観測",
@@ -3160,8 +3160,8 @@ window.QUESTION_SETS = [
         "explain": "口調の確かさは正しさの証拠ではありません。固有名詞、日付、数値、出典などは検証が必要です。",
         "src": "試験ガイド v1.1 分野1（Task Delegation / Value-Based Decisions）、準備コース1（four properties, delegation）",
         "ox": {
-          "a": "確かめる仕組みが必要、という考え方に合っています。",
-          "b": "自信ある口調を根拠にすると、誤りがそのまま利用者に届きます。"
+          "a": "自信ある口調を根拠にすると、誤りがそのまま利用者に届きます。",
+          "b": "確かめる仕組みが必要、という考え方に合っています。"
         },
         "fixed": true,
         "point": "モデルの出力の不確かさ（confident な誤り）",
@@ -3357,8 +3357,8 @@ window.QUESTION_SETS = [
         "explain": "一部のサブエージェントが失敗すると、抜けに気づかず完了と報告するおそれがあります。配った数と返った数を照合します。",
         "src": "試験ガイド v1.1 分野1（Architectural Pattern Selection / Orchestrator and Subagent）、準備コース1（Pattern Selection, Multi-agent）",
         "ox": {
-          "a": "配った数と返った数を確かめる設計が必要です。",
-          "b": "照合しないと、抜けが完成品に混ざります。"
+          "a": "照合しないと、抜けが完成品に混ざります。",
+          "b": "配った数と返った数を確かめる設計が必要です。"
         },
         "fixed": true,
         "point": "orchestrator の結果統合と抜けの検出",
@@ -5184,8 +5184,8 @@ window.QUESTION_SETS = [
         "explain": "先に作ると成功の定義が明確になり、設計の誤りを安いうちに見つけられます。以後の変更の関所にもなります。",
         "src": "試験ガイド v1.1 分野4（Evaluation Coverage Gaps / Deriving Evaluations）、準備コース2（Evals as acceptance criteria）",
         "ox": {
-          "a": "早く作る考え方に合っています。",
-          "b": "後回しにすると、直すのが高くつきます。"
+          "a": "後回しにすると、直すのが高くつきます。",
+          "b": "早く作る考え方に合っています。"
         },
         "fixed": true,
         "point": "評価を先に作る",
@@ -5607,8 +5607,8 @@ window.QUESTION_SETS = [
         "explain": "結果を見てから線を決めると都合よく動かせます。先に決めて、新旧を同じ評価で比べます。",
         "src": "試験ガイド v1.1 分野4（Root-Cause Isolation / Cost and Latency / Model Version Migration）、準備コース1（model change gate）、準備コース2（failure taxonomy, observability）",
         "ox": {
-          "a": "先に決める考え方に合っています。",
-          "b": "判断が恣意的になります。"
+          "a": "判断が恣意的になります。",
+          "b": "先に決める考え方に合っています。"
         },
         "fixed": true,
         "point": "移行の合格基準は事前に固定",
@@ -7581,8 +7581,8 @@ window.QUESTION_SETS = [
         "explain": "一般的な安全の訓練は、あなたの会社の決まりを知りません。自社のルールは仕組みで守ります。",
         "src": "試験ガイド v1.1 分野5（Guardrail Placement）、準備コース3（alignment boundary, guardrails, fail open/closed）",
         "ox": {
-          "a": "自分たちで守る必要がある、という理解です。",
-          "b": "自社の決まりが守られないまま公開するおそれがあります。"
+          "a": "自社の決まりが守られないまま公開するおそれがあります。",
+          "b": "自分たちで守る必要がある、という理解です。"
         },
         "fixed": true,
         "point": "モデルの安全性と自社の決まり",
@@ -7778,8 +7778,8 @@ window.QUESTION_SETS = [
         "explain": "検索文書やツール結果も外からの入り口です。誰が書き込めるかを確かめ、信頼できない内容として扱います。",
         "src": "試験ガイド v1.1 分野5（Prompt Injection / Risk Assessment）、準備コース3（risk categories, injection, Skill supply chain）",
         "ox": {
-          "a": "すべての入り口を確かめる考え方です。",
-          "b": "抜けが残ります。"
+          "a": "抜けが残ります。",
+          "b": "すべての入り口を確かめる考え方です。"
         },
         "fixed": true,
         "point": "取り込む内容の点検",
@@ -7984,8 +7984,8 @@ window.QUESTION_SETS = [
         "explain": "対策が実際に効いていることを示す証拠（設定、記録、契約など）と担当者が必要で、定期的に確かめ直します。",
         "src": "試験ガイド v1.1 分野5（Human-in-the-Loop / Compliance Controls / Bias）、準備コース3（review routing, compliance register, fairness）。法令の説明は入門向けの概要",
         "ox": {
-          "a": "実際の証拠を求める考え方です。",
-          "b": "監査で示せないと、守っていると認められないおそれがあります。"
+          "a": "監査で示せないと、守っていると認められないおそれがあります。",
+          "b": "実際の証拠を求める考え方です。"
         },
         "fixed": true,
         "point": "証跡（evidence）",
@@ -8053,8 +8053,8 @@ window.QUESTION_SETS = [
         "explain": "検索する資料、指示の言い回し、例の選び方、結果の振り分けなど、使う側からも偏りが入ります。",
         "src": "試験ガイド v1.1 分野5（Human-in-the-Loop / Compliance Controls / Bias）、準備コース3（review routing, compliance register, fairness）。法令の説明は入門向けの概要",
         "ox": {
-          "a": "使う側にも入り口がある、という理解です。",
-          "b": "自分たちの原因を見逃します。"
+          "a": "自分たちの原因を見逃します。",
+          "b": "使う側にも入り口がある、という理解です。"
         },
         "fixed": true,
         "point": "偏りの入り口",
@@ -9723,8 +9723,8 @@ window.QUESTION_SETS = [
         "explain": "考える過程も出力のように費用がかかり、時間も延びます。効果が必要な所に配分します。",
         "src": "試験ガイド v1.1 分野2（Model Tier Selection / Reasoning Effort）、準備コース1（model selection, extended thinking）。モデルの顔ぶれと設定名は変わりやすいので要確認",
         "ox": {
-          "a": "必要な所に配る、という理解に合っています。",
-          "b": "費用と待ち時間が増えるので、誤りです。"
+          "a": "費用と待ち時間が増えるので、誤りです。",
+          "b": "必要な所に配る、という理解に合っています。"
         },
         "fixed": true,
         "point": "拡張思考（extended thinking）の費用",
@@ -9851,8 +9851,8 @@ window.QUESTION_SETS = [
         "explain": "例が偏ると、それが普通だと受け取られます。実際に来る場合の幅に合わせて選びます。",
         "src": "試験ガイド v1.1 分野2（System Prompt Diagnosis / Prompting Technique Selection）、準備コース1（system prompts, techniques）",
         "ox": {
-          "a": "幅をもって選ぶ、という理解に合っています。",
-          "b": "偏りが出力に移るので、誤りです。"
+          "a": "偏りが出力に移るので、誤りです。",
+          "b": "幅をもって選ぶ、という理解に合っています。"
         },
         "fixed": true,
         "point": "few-shot の例の偏り",
@@ -11790,8 +11790,8 @@ window.QUESTION_SETS = [
         "explain": "共有物の悪い変更は全員に広がります。版を管理し、戻せる形で配ります。",
         "src": "試験ガイド v1.1 分野7（Packaging and Distributing Claude Code Workflows）、準備コース5（team setup, Skills distribution）",
         "ox": {
-          "a": "戻せる形で配る考え方です。",
-          "b": "誤りが全員に広がったまま直るのを待つことになります。"
+          "a": "誤りが全員に広がったまま直るのを待つことになります。",
+          "b": "戻せる形で配る考え方です。"
         },
         "fixed": true,
         "point": "共有する手順の版管理",
@@ -11993,8 +11993,8 @@ window.QUESTION_SETS = [
         "explain": "テストは確認の一部です。取り込む人が、何をするコードでなぜそうなのかを説明できることが必要です。",
         "src": "試験ガイド v1.1 分野7（Agent SDK and Claude Code Configuration / Accountability）、準備コース1（permission modes, hooks）、準備コース5（workflows, operational support）",
         "ox": {
-          "a": "人が責任を持つ考え方です。",
-          "b": "理解のない取り込みは、問題の発見と修正を難しくします。"
+          "a": "理解のない取り込みは、問題の発見と修正を難しくします。",
+          "b": "人が責任を持つ考え方です。"
         },
         "fixed": true,
         "point": "AI 生成コードの説明責任",
@@ -13033,8 +13033,8 @@ window.QUESTION_SETS = [
         "explain": "生成の仕組みは常に正しいとは保証できません。測れる目標と、誤りを防ぐ仕組みに言い換えます。",
         "src": "試験ガイド v1.1 分野6（Unsupportable Commitments）、準備コース4（discovery, tradeoffs, demo）",
         "ox": {
-          "a": "守れる約束にする考え方です。",
-          "b": "守れず、信頼を失います。"
+          "a": "守れず、信頼を失います。",
+          "b": "守れる約束にする考え方です。"
         },
         "fixed": true,
         "point": "支えられない約束の回避",
@@ -13238,8 +13238,8 @@ window.QUESTION_SETS = [
         "explain": "数値を見るだけでは動きません。線、担当、行動を決めておきます。",
         "src": "試験ガイド v1.1 分野6（Architecture Decision Records / Operational Handoff）、準備コース4（feedback loop, SLA, documentation）",
         "ox": {
-          "a": "担当と行動を定義する考え方です。",
-          "b": "劣化に対応できないままになります。"
+          "a": "劣化に対応できないままになります。",
+          "b": "担当と行動を定義する考え方です。"
         },
         "fixed": true,
         "point": "監視と対応の定義",
@@ -14978,8 +14978,8 @@ window.TEXTBOOK = [
     "level": "intro",
     "q": "別のエージェントに仕事を引き継ぐ（agent-to-agent）とき、渡し方として良いのは？",
     "options": [
-     "目的、状況、禁止事項、返してほしいものを伝える",
-     "「あとはよろしく」とだけ伝える"
+     "「あとはよろしく」とだけ伝える",
+     "目的、状況、禁止事項、返してほしいものを伝える"
     ],
     "answer": 1,
     "explain": "引き継がれる側は経緯を知らないので、目的、状況、制約、返してほしいものを明示して渡します。",
