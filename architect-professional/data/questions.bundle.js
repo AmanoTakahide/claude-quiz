@@ -94,7 +94,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "Claude はどのツールをどんな引数で呼ぶかを指定します。実行し、結果を返すのはアプリ側です。",
+        "explain": "ツール使用（tool use）では、Claude は「どのツールを、どんな引数で呼ぶか」を指定するところまでを担います。実際に実行して結果を返すのは自分たちのプログラムなので、そこに権限の確認や制御を組み込めます。",
         "src": "試験ガイド v1.1 分野3（Connection Mechanism Selection）、準備コース2（Entry point selection）。エージェントへの引き継ぎは講座に詳しい説明がなく、一般的な知識で補足（要確認）",
         "ox": {
           "a": "実行の主体がアプリなので、制御と確認を組み込めます。",
@@ -160,7 +160,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "MCP サーバーとして用意すると、対応するアプリが同じ方式で使えます。",
+        "explain": "同じ社内ツールを複数の AI アプリで使い回すなら、MCP サーバーとして用意するのが候補です。対応するアプリが同じ方式で使え、直す場所も1か所で済みます。アプリごとに実装すると保守が重くなります。",
         "src": "試験ガイド v1.1 分野3（Connection Mechanism Selection）、準備コース2（Entry point selection）。エージェントへの引き継ぎは講座に詳しい説明がなく、一般的な知識で補足（要確認）",
         "ox": {
           "a": "再利用の目的に合い、直す場所も一か所になります。",
@@ -225,7 +225,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "引き継がれる側は経緯を知らないので、目的、状況、制約、返してほしいものを明示して渡します。",
+        "explain": "引き継がれるエージェントは、それまでの経緯を知りません。目的、状況、してはいけないこと（制約）、返してほしいものを明示して渡します。前提が欠けると、取り違えや禁止された操作の原因になります。",
         "src": "試験ガイド v1.1 分野3（Connection Mechanism Selection）、準備コース2（Entry point selection）。エージェントへの引き継ぎは講座に詳しい説明がなく、一般的な知識で補足（要確認）",
         "ox": {
           "a": "前提が欠けるので、取り違えや、してはいけない操作の原因になります。",
@@ -289,7 +289,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "必要な分だけ渡すのが原則です。多いほど、誤用や乗っ取りの被害が大きくなり、選び間違いと費用も増えます。",
+        "explain": "ツールや権限は、仕事に必要な分だけを渡すのが原則です（最小権限）。多めに渡すと、誤って使われたときや乗っ取られたときの被害が大きくなり、ツールの選び間違いと費用も増えます。",
         "src": "試験ガイド v1.1 分野3（Least-Privilege / Authentication and Authorization）、準備コース2（integration patterns, least-privilege tool configuration）",
         "ox": {
           "a": "被害の範囲が広がるので、誤りです。",
@@ -355,7 +355,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "認証は本人確認、認可はその人が何をしてよいかの判断です。",
+        "explain": "認証は「本人かどうか」の確認、認可は「その人が何をしてよいか」の判断です。ログインできた社員が経理のデータを見てよいかを決めるのは、権限の範囲を扱う認可の役割です。",
         "src": "試験ガイド v1.1 分野3（Least-Privilege / Authentication and Authorization）、準備コース2（integration patterns, least-privilege tool configuration）",
         "ox": {
           "a": "権限の判断は認可の役割です。",
@@ -419,7 +419,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "利用者の入力は自由に書けます。本人確認と権限は、サーバー側の認証の結果で判断します。",
+        "explain": "チャットの入力は、利用者が自由に書けます。「私は管理者です」という自己申告を権限の根拠にせず、本人確認と権限はサーバー側の認証の結果で判断します。なりすましや誘導に強くなります。",
         "src": "試験ガイド v1.1 分野3（Least-Privilege / Authentication and Authorization）、準備コース2（integration patterns, least-privilege tool configuration）",
         "ox": {
           "a": "なりすましで権限が広がってしまいます。",
@@ -481,7 +481,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "不要な情報は、記録などに残る場所を増やします。作業に必要な分だけを渡します。",
+        "explain": "送る情報は、作業に必要な分に絞ります（データの最小化）。要らない個人情報を送ると、記録などに残る場所が増えます。取り除いておけば、万一の漏えいの範囲と後始末を小さくできます。",
         "src": "試験ガイド v1.1 分野3（Least-Privilege / Authentication and Authorization）、準備コース2（integration patterns, least-privilege tool configuration）",
         "ox": {
           "a": "漏えいの範囲と後始末を小さくできます。",
@@ -551,7 +551,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "関係する部分を検索して渡す RAG が向きます。全部を毎回渡すと費用と時間が膨らみます。",
+        "explain": "あまり変わらない大量の資料は、質問に関係する部分を検索して渡す RAG が向きます。毎回すべてを丸ごと渡すと、費用と時間が量に比例して増え、大事な箇所も埋もれます。",
         "src": "試験ガイド v1.1 分野3（Retrieval Architecture / Progressive Discovery / Binding Constraint）、準備コース1（Reference architectures, RAG, Context strategy）、準備コース2（caching）。文脈つきの検索とエージェント型検索は一般的な知識で補足（要確認）",
         "ox": {
           "a": "必要な部分だけを渡せて、費用と時間を抑えられます。",
@@ -620,7 +620,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "刻々と変わる値は、管理しているシステムにツールでその都度問い合わせます。",
+        "explain": "配送状況のように刻々と変わる値は、管理しているシステムにツールでその都度問い合わせます。登録しておいた記録を検索する方式では、取り込んだ後の変化が反映されません。",
         "src": "試験ガイド v1.1 分野3（Retrieval Architecture / Progressive Discovery / Binding Constraint）、準備コース1（Reference architectures, RAG, Context strategy）、準備コース2（caching）。文脈つきの検索とエージェント型検索は一般的な知識で補足（要確認）",
         "ox": {
           "a": "更新しても取り込みの間の変化は反映できません。",
@@ -685,7 +685,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "最初は名前や目次だけを見せ、必要になったら取りに行きます。往復が増えて遅くなることがあります。",
+        "explain": "段階的な読み込み（progressive discovery）は、最初に名前や目次だけを見せ、必要になった詳細を取りに行く方式です。読む量を節約できる代わりに、やり取りの往復が増えて遅くなることがあります。",
         "src": "試験ガイド v1.1 分野3（Retrieval Architecture / Progressive Discovery / Binding Constraint）、準備コース1（Reference architectures, RAG, Context strategy）、準備コース2（caching）。文脈つきの検索とエージェント型検索は一般的な知識で補足（要確認）",
         "ox": {
           "a": "利点と不利の両方を理解しています。",
@@ -758,7 +758,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "何が足りないか（検索の漏れ、指示、能力）を調べ、効いて副作用の小さい手を選びます。",
+        "explain": "正確さが足りないときは、まず何が制約になっているか（検索の漏れ、指示の不足、能力など）を調べます。原因を調べずに上位のモデルに替えると、費用が増えても原因に届かないことがあります。",
         "src": "試験ガイド v1.1 分野3（Retrieval Architecture / Progressive Discovery / Binding Constraint）、準備コース1（Reference architectures, RAG, Context strategy）、準備コース2（caching）。文脈つきの検索とエージェント型検索は一般的な知識で補足（要確認）",
         "ox": {
           "a": "費用が増えても原因に届かないことがあります。",
@@ -827,7 +827,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "間隔を空けずに連打すると回復を妨げます。待ち時間を徐々に伸ばし、回数に上限を設けます。",
+        "explain": "混雑などの一時的な失敗は、待ち時間を徐々に伸ばしながら再試行します（指数バックオフ）。間を空けずに連打すると回復を妨げます。回数の上限も決めて、終わらない繰り返しを防ぎます。",
         "src": "試験ガイド v1.1 分野3（Production Reliability / Instrumentation）、準備コース2（POC to production, Reliability controls, Observability）。冪等キーは試験ガイドのサンプル解説の考え方にもとづき一般的な知識で説明",
         "ox": {
           "a": "回復の機会を作りながら、成功する可能性を高めます。",
@@ -892,7 +892,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "同じ依頼に同じ冪等キーを付け、受け手が重複を実行しないようにします。",
+        "explain": "支払いのような操作を再試行すると、二重に実行されるおそれがあります。同じ依頼には同じ冪等キー（idempotency key）を付け、受け手が重複を実行しないようにします。",
         "src": "試験ガイド v1.1 分野3（Production Reliability / Instrumentation）、準備コース2（POC to production, Reliability controls, Observability）。冪等キーは試験ガイドのサンプル解説の考え方にもとづき一般的な知識で説明",
         "ox": {
           "a": "重複を仕組みで防げます。",
@@ -957,7 +957,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "サーキットブレーカーで一定時間は呼び出しを止め、代わりの道を使います。",
+        "explain": "接続先の不調が長引くときは、サーキットブレーカーで一定時間呼び出しを止め、代わりの経路を使います。全員が再試行を続けると待たされ続け、相手の回復も遅れます。",
         "src": "試験ガイド v1.1 分野3（Production Reliability / Instrumentation）、準備コース2（POC to production, Reliability controls, Observability）。冪等キーは試験ガイドのサンプル解説の考え方にもとづき一般的な知識で説明",
         "ox": {
           "a": "全員が待たされ、相手の回復も遅れます。",
@@ -1027,7 +1027,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "もっともらしい誤りはエラーになりません。内容の指標や抜き取り、利用結果の記録で確かめます。",
+        "explain": "もっともらしい誤りは、エラーになりません（静かな失敗）。エラーが出ていなくても、内容を測る指標、抜き取りの確認、利用結果の記録などで、中身が正しいかを確かめる必要があります。",
         "src": "試験ガイド v1.1 分野3（Production Reliability / Instrumentation）、準備コース2（POC to production, Reliability controls, Observability）。冪等キーは試験ガイドのサンプル解説の考え方にもとづき一般的な知識で説明",
         "ox": {
           "a": "静かな誤りを見逃します。",
@@ -1097,7 +1097,7 @@ window.QUESTION_SETS = [
         "answer": [
           "d"
         ],
-        "explain": "鍵はサーバー側で保管。モデルと利用者に渡さない。用途ごとに分けて権限を絞る。",
+        "explain": "外部サービスの鍵（API キー）は、サーバー側で保管して呼び出しもサーバーが行い、モデルや利用者の目に触れないようにします。指示文や画面のプログラムに置くと取り出される可能性があります。用途ごとに分けて権限も絞ります。",
         "src": "試験ガイド v1.1 分野3 Authentication and Authorization Posture",
         "point": "認証情報（APIキー）の保護",
         "ox": {
@@ -1215,7 +1215,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "単純で速さ重視は直接 API。再利用が増えれば MCP。状態を持つ仕事は引き継ぎ。",
+        "explain": "1つのシステムから決まった機能を呼ぶだけで速さが重要なら、間の層がない直接の API 呼び出しから検討します。複数の場所で使い回すなら MCP、状態を持つ複雑な仕事ならエージェント間の引き継ぎが候補になります。",
         "src": "試験ガイド v1.1 分野3 Connection Mechanism Selection",
         "point": "直接 API を選ぶ条件",
         "ox": {
@@ -1333,7 +1333,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "平均だけで安心しない。p95 など遅い側を見る。1件ごとの経路を追う。",
+        "explain": "平均が良くても、一部の依頼だけが遅いことは平均に埋もれます。遅い側の値（p95 など）と、1件ごとの処理の記録（トレース）を見ると、どの条件の、どの工程が遅いのかを特定できます。",
         "src": "試験ガイド v1.1 分野3 Instrumentation and Monitoring Gaps",
         "point": "遅い側の指標（p95）とトレース",
         "ox": {
@@ -1463,7 +1463,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "必要な操作だけを許可する。指示は権限の代わりにならない。使わない接続は外す。",
+        "explain": "最小権限は、仕事に必要な操作だけを許可する考え方です。検索して回答するだけなら、読み取りに限ります。「消さないで」という指示は守られる保証がなく、権限の代わりになりません。",
         "src": "試験ガイド v1.1 分野3 Least-Privilege Tool Configuration",
         "point": "最小権限のツール構成",
         "ox": {
@@ -1580,7 +1580,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "間隔を伸ばして再試行。回数と時間に上限。常態化するなら流量を設計する。",
+        "explain": "利用の上限や一時的な混雑のエラーは、待ち時間を少しずつ伸ばしながら再試行します（指数バックオフ）。回数や時間の上限も決めます。すぐに連打すると回復が遅れます。頻発するなら、流量そのものを設計し直します。",
         "src": "試験ガイド v1.1 分野3 Production Reliability Controls",
         "point": "rate limit への対応（バックオフ）",
         "ox": {
@@ -1706,7 +1706,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "使う割合が小さいなら段階的。毎回使うものは先に読む。説明を整えて取り逃しを防ぐ。",
+        "explain": "大きな資料や多数のツールのうち、使うのがわずかなら、目次や名前と説明を先に見せ、必要になった分を取りに行く方式にします（段階的な読み込み）。費用と混雑を抑えられ、往復の遅れは許容の範囲です。",
         "point": "段階的な読み込みと一括の読み込み",
         "src": "試験ガイド v1.1 分野3 Progressive Discovery vs. Monolithic Context Loading",
         "ox": {
@@ -1837,7 +1837,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "足りない制約を見定める。原因に効く変更を選ぶ。他の指標への影響も測る。",
+        "explain": "まず、いちばんの足かせを見定めます。ここでは正確さは足りていて、毎回の長い固定部分の処理が遅さの原因です。プロンプトキャッシュは内容を変えずに処理を軽くできるので、効果と正確さを測りながら適用します。",
         "point": "最大の制約に効く変更",
         "src": "試験ガイド v1.1 分野3 Relieving the Binding Performance Constraint",
         "ox": {
@@ -1954,7 +1954,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "大量で変化が少ないなら RAG。チャンクに文脈を添える。検索の正しさを評価する。",
+        "explain": "変化の少ない大量の資料には、質問に関係する部分を検索して渡す RAG が向きます。丸ごと渡すと費用と時間が量に比例して増え、渡さなければ社内固有の内容に答えられません。検索の正しさは評価で確かめます。",
         "src": "試験ガイド v1.1 分野3 Retrieval Architecture Selection",
         "point": "RAG の選択（資料の性質で選ぶ）",
         "ox": {
@@ -2072,7 +2072,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "権限は取得の段階で確かめる。モデルに渡る情報を権限内に。指示や伏せ字は主な防御にしない。",
+        "explain": "権限は、情報を取り出す段階で確かめます。権限のない文書がモデルに渡ると、指示や伏せ字では防ぎきれません。検索とデータ取得で利用者本人の権限を使うか照合し、渡る情報を最初から絞ります。",
         "point": "利用者の権限の引き継ぎ（権限昇格の防止）",
         "src": "試験ガイド v1.1 分野3 Authentication and Authorization Posture",
         "ox": {
@@ -2193,7 +2193,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "状態を持つやり取りは引き継ぎ。単純な照会は直接呼ぶ。社外の返答は検査し、確定は関門。",
+        "explain": "接続の方式は、やり取りの性質で選びます。途中経過を持ち、数日かけて何度も確認し合う相手には、状態と制約を明示したエージェント間の引き継ぎを使います。1回で済む在庫の照会は、直接の API 呼び出しで十分です。",
         "point": "状態を持つ引き継ぎ（agent-to-agent）",
         "src": "試験ガイド v1.1 分野3 Connection Mechanism Selection",
         "ox": {
@@ -2315,7 +2315,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "失敗が現れる値を測る。段ごとに記録する。変化を通知する。",
+        "explain": "応答は成功し、遅延もエラー率も正常なのに中身が壊れる「静かな失敗」は、中身を測る指標でしか見えません。検索の返却件数と回答の根拠の有無を依頼ごとに記録し、急な変化で通知します。",
         "point": "静かな失敗を捉える指標",
         "src": "試験ガイド v1.1 分野3 Instrumentation and Monitoring Gaps",
         "ox": {
@@ -2447,7 +2447,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "役割に不要な力は外す。広い接続は目的別に置き換える。指示は権限の代わりにならない。",
+        "explain": "担当に持たせる道具は、役割に必要な最小限にします。要約だけなら、書き込み・送信・削除の力は外し、参照が必要でも読み取り専用で対象を限ります。「しないで」という指示は権限の代わりになりません。定義の読み込みも減ります。",
         "point": "サブエージェントのツール構成の見直し",
         "src": "試験ガイド v1.1 分野3 Least-Privilege Tool Configuration",
         "ox": {
@@ -2569,7 +2569,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "続く不調は遮断する。正直な代替を用意する。少しずつ試して戻す。",
+        "explain": "不調が長引くサービスに再試行を重ねると、待ちが積み上がって無関係な依頼まで遅れます。失敗率が基準を超えたら一定時間呼び出しを遮断し（サーキットブレーカー）、正直な代替に切り替え、少しずつ試して戻します。",
         "point": "不調の長期化への遮断と代替",
         "src": "試験ガイド v1.1 分野3 Production Reliability Controls",
         "ox": {
@@ -2709,7 +2709,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "使う分だけ読み込む。常用は常駐、他は目録から。取り逃しと遅延を測る。",
+        "explain": "80個の定義と長い手順書を毎回読み込むと、費用がかさみ選び間違いも増えます。名前と短い説明だけを示し、必要になったものの詳細を読み込む方式にします。追加の往復が許される条件なので適し、選び損ねと遅延は評価で確かめます。",
         "point": "多数のツールと資料の段階的な読み込み",
         "src": "試験ガイド v1.1 分野3 Progressive Discovery vs. Monolithic Context Loading",
         "ox": {
@@ -2841,7 +2841,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "どの工程が足かせか調べる。余裕のある指標を使う。最小の変更で基準を満たす。",
+        "explain": "どの工程が足かせかを特定してから直します。正しい文書は15位前後に出るのに上位5件しか渡していないので、候補を多めに取って再順位付け（rerank）します。余裕のある応答時間を使う、影響の小さい変更です。",
         "point": "精度の足かせに対する検索の調整",
         "src": "試験ガイド v1.1 分野3 Relieving the Binding Performance Constraint",
         "ox": {
@@ -2971,7 +2971,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "大量なら索引を作る。2種類の検索を組み合わせる。更新と失敗時の扱いを決める。",
+        "explain": "200万件を毎回読んだり探索したりするのは、時間と費用の上限に合いません。事前に索引を作り、型番には言葉の一致、症状の文章には意味の検索を組み合わせます。チャンクへの文脈付け、更新の取り込み、見つからない場合の扱いも決めます。",
         "point": "索引型の検索と代替の構成",
         "src": "試験ガイド v1.1 分野3 Retrieval Architecture Selection",
         "ox": {
@@ -3096,7 +3096,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "毎回必ず守る条件は、決まりを実行する仕組みと人の承認に置きます。確率で動くモデルの判断には任せません。",
+        "explain": "毎回必ず守る条件は、確率的に動くモデルの判断ではなく、決まりを実行する仕組みと人の承認に置きます。条件が確実に適用され、後から記録を追って説明することもできます。",
         "src": "試験ガイド v1.1 分野1（Task Delegation / Value-Based Decisions）、準備コース1（four properties, delegation）",
         "ox": {
           "a": "条件を確実に適用でき、後から記録も追えます。",
@@ -3157,7 +3157,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "口調の確かさは正しさの証拠ではありません。固有名詞、日付、数値、出典などは検証が必要です。",
+        "explain": "落ち着いて言い切る口調は、正しさの証拠ではありません。固有名詞、日付、数値、出典などはもっともらしく誤ることがあるので、確かめる仕組みを設計に入れます。",
         "src": "試験ガイド v1.1 分野1（Task Delegation / Value-Based Decisions）、準備コース1（four properties, delegation）",
         "ox": {
           "a": "自信ある口調を根拠にすると、誤りがそのまま利用者に届きます。",
@@ -3220,7 +3220,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "可逆性（やり直せるか）、影響の大きさ、説明責任（誰が責任を負うか）が基本の判断軸です。",
+        "explain": "Claude・システム・人のどれに任せるかは、可逆性（やり直せるか）、影響の大きさ、説明責任（誰が責任を負うか）で判断します。危険度に合わせて、任せる範囲と確認の場所を決められます。",
         "src": "試験ガイド v1.1 分野1（Task Delegation / Value-Based Decisions）、準備コース1（four properties, delegation）",
         "ox": {
           "a": "任せる範囲と確認の場所を、危険度に合わせて決められます。",
@@ -3285,7 +3285,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "順番が決まっている仕事は、コードが順序を管理するワークフローが向きます。",
+        "explain": "順番が前もって決まっている仕事は、コードが順序を管理するワークフローが向きます。記録と改善がしやすくなります。エージェントは自由度が過剰で、費用と追跡の負担が増えます。",
         "src": "試験ガイド v1.1 分野1（Architectural Pattern Selection / Orchestrator and Subagent）、準備コース1（Pattern Selection, Multi-agent）",
         "ox": {
           "a": "順序が固定でき、記録と改善がしやすくなります。",
@@ -3354,7 +3354,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "一部のサブエージェントが失敗すると、抜けに気づかず完了と報告するおそれがあります。配った数と返った数を照合します。",
+        "explain": "オーケストレーター型では、一部のサブエージェントが失敗すると、抜けに気づかないまま完了と報告するおそれがあります。配った数と返った数を照合して、抜けを見えるようにします。",
         "src": "試験ガイド v1.1 分野1（Architectural Pattern Selection / Orchestrator and Subagent）、準備コース1（Pattern Selection, Multi-agent）",
         "ox": {
           "a": "照合しないと、抜けが完成品に混ざります。",
@@ -3419,7 +3419,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "まず指示（プロンプト）を見直します。次に検索や道具、型の強化と進み、追加学習は最後に検討します。",
+        "explain": "精度の改善は、費用が小さく効果を確かめやすい指示（プロンプト）の見直しから始めます。次に検索やツールの強化などに進み、手間と費用の大きい追加学習は最後に検討します。",
         "src": "試験ガイド v1.1 分野1（Architectural Pattern Selection / Orchestrator and Subagent）、準備コース1（Pattern Selection, Multi-agent）",
         "ox": {
           "a": "費用が小さく、効果を確かめやすい手段から試せます。",
@@ -3489,7 +3489,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "絶対に守る制約で候補を絞り、その中で費用や機能を比べます。",
+        "explain": "「データは指定の地域から出さない」のように絶対に守る制約があれば、まず条件を満たす経路に候補を絞り、その中で費用や機能を比べます。後から条件に合わないと分かると、作り直しになります。",
         "src": "試験ガイド v1.1 分野1（End-to-End Evaluation / Deployment Surface and Agent Runtime）、準備コース1（Entry points, routes）。Managed Agentsは試験ガイドの記載にもとづく概要で要確認",
         "ox": {
           "a": "守れない設計を作り込む前に、候補を正しく絞れます。",
@@ -3559,7 +3559,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "負荷や信頼の条件を想定して、最初に限界を迎える部品を特定すると、直す順番が決まります。",
+        "explain": "全体の点検では、利用の増加や不調を想定して、最初に限界を迎える部品を考えます。弱い部分が分かると直す順番が決まり、限られた時間を急所に使えます。",
         "src": "試験ガイド v1.1 分野1（End-to-End Evaluation / Deployment Surface and Agent Runtime）、準備コース1（Entry points, routes）。Managed Agentsは試験ガイドの記載にもとづく概要で要確認",
         "ox": {
           "a": "弱い部分から手を打てるので、限られた時間を有効に使えます。",
@@ -3634,7 +3634,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "単純な型から始める。書ける手順はワークフロー。自由が必要なときだけエージェント。",
+        "explain": "型は、要求を満たすいちばん単純なものから選びます。手順が書けるならワークフロー、次の手を状況で決める必要があるときにエージェントです。単純なほど、費用と待ち時間を抑えられ、追跡もしやすくなります。",
         "src": "試験ガイド v1.1 分野1 Architectural Pattern Selection",
         "point": "単純な型から始める（pattern selection）",
         "ox": {
@@ -3751,7 +3751,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "入口・接点・通り道を分ける。通り道は契約と法令で絞る。最新の対応状況を確認する。",
+        "explain": "デプロイ面は、Claude にどの経路で接続するかの選択で、Amazon Bedrock などのクラウド経由が例です。人が使う画面や、開発に使う SDK とは別の層です。契約や法令で絞り、対応状況は最新の情報で確認します。",
         "src": "試験ガイド v1.1 分野1 Deployment Surface and Agent Runtime Selection",
         "point": "デプロイ面（通り道）とアプリ・SDKの区別",
         "ox": {
@@ -3864,7 +3864,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "権限の根拠は確かな値にする。指示は権限の制御にならない。信用できない入力を探す。",
+        "explain": "利用者が書き換えられる値を、権限の根拠にしてはいけません（信頼境界）。会員番号はログイン情報などサーバー側の確かな値から決めます。指示文の追加や桁数の確認では、他人の正しい番号を防げません。",
         "point": "全体評価と信頼境界（trust boundary）",
         "src": "試験ガイド v1.1 分野1 End-to-End Architecture Evaluation",
         "ox": {
@@ -3977,7 +3977,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "配った数と返った数を照合する。抜けは再実行か明記。推測で埋めない。",
+        "explain": "担当の一部が返ってこないときは、配った数と返った数を照合して抜けを検出し、再実行するか、欠けていることを明示します。届いた分だけで完了としたり、推測で埋めたりすると、失敗が隠れます。",
         "src": "試験ガイド v1.1 分野1 Orchestrator and Subagent Decomposition",
         "point": "部分的な失敗の検出（orchestrator の照合）",
         "ox": {
@@ -4101,7 +4101,7 @@ window.QUESTION_SETS = [
         "answer": [
           "d"
         ],
-        "explain": "可逆性・影響・責任で決める。作業ごとに分担を決める。見た目は判断軸にしない。",
+        "explain": "任せる範囲は、やり直せるか（可逆性）、間違えたときの影響の大きさ、誰が責任を持つか、で判断します。画面の色合いのような見た目は、任せた結果の危険度と関係がないので、判断のものさしになりません。",
         "src": "試験ガイド v1.1 分野1 Task Delegation Between Claude and Humans",
         "point": "任せる範囲の判断軸（reversibility／stakes／accountability）",
         "ox": {
@@ -4222,7 +4222,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "価値を測れる形にする。上限と約束の中で比べる。試して前提を確かめる。",
+        "explain": "どれを先に作るかは、事業価値を測れる指標（時間の削減や生産性など）にして、費用と性能の条件の中で比べて決めます。技術の新しさや、全部を少しずつ始める進め方では、予算に見合う根拠を示せません。",
         "point": "測れる事業価値で選ぶ",
         "src": "試験ガイド v1.1 分野1 Value-Based Architectural Decisions",
         "ox": {
@@ -4334,7 +4334,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "固定の手順はコードで管理。段ごとに記録する。拡張は必要になってから。",
+        "explain": "手順が固定で、各段の判断を監査で示す必要があるなら、順序をコードで固定するワークフローにして入出力を記録します。自律エージェントに指示で守らせる形は、遵守が確率的になり、追跡の説明も難しくなります。",
         "point": "統制要件とパターン選択（ワークフロー）",
         "src": "試験ガイド v1.1 分野1 Architectural Pattern Selection",
         "ox": {
@@ -4482,7 +4482,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "決め手の条件を先に確認。運用の持ち主を明確にする。引き換えを言葉にする。",
+        "explain": "状態の保存や実行環境を自分たちで運用したくないなら、Anthropic がループと実行環境を運用する Claude Managed Agents が条件に合います。引き換えに、細かな制御やデータの置き場所の自由度が下がることを明示して選びます。",
         "point": "実行基盤の選択と運用の引き換え",
         "src": "試験ガイド v1.1 分野1 Deployment Surface and Agent Runtime Selection",
         "ox": {
@@ -4607,7 +4607,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "固定の能力が先に詰まる。確認は危険度で絞る。品質は抜き取りで監視する。",
+        "explain": "負荷で最初に詰まるのは、能力が固定された工程です。モデルの枠や基盤に余裕があるなら、限界は5人が全件を承認する所です。承認が必要な条件を危険度で絞り、低い危険の返信は抜き取り確認にします。",
         "point": "負荷で最初に壊れる部品の特定",
         "src": "試験ガイド v1.1 分野1 End-to-End Architecture Evaluation",
         "ox": {
@@ -4731,7 +4731,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "ID と状態を返させる。配布と返却を照合する。回復と明記の道を用意する。",
+        "explain": "失敗を検知して回復し、追跡するには、照合できるデータが要ります。担当に追跡 ID 付きの構造化した結果と状態を返させ、まとめ役が配った分と返った分を突き合わせて、再実行や欠落の明記を行います。",
         "point": "境目と統合の失敗（decomposition の評価）",
         "src": "試験ガイド v1.1 分野1 Orchestrator and Subagent Decomposition",
         "ox": {
@@ -4855,7 +4855,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "作業ごとに持ち主を決める。取り消せない操作の前に人。任せられる所は任せる。",
+        "explain": "作業の性質ごとに持ち主を分けます。読み取りや下書きは Claude、規約で決まる判定はシステム、取り消せない振込と金額の確定は人の承認を通します。全部を任せるのも、全部を人に戻すのも、釣り合いを欠きます。",
         "point": "作業ごとの分担と承認の位置",
         "src": "試験ガイド v1.1 分野1 Task Delegation Between Claude and Humans",
         "ox": {
@@ -4979,7 +4979,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "上限を満たす案に絞る。測れる成果で比べる。上限の変更は合意してから。",
+        "explain": "費用の上限と5秒の約束は必ず満たす条件なので、まず満たせる案に絞ります。残る案2を採用し、解決率と引き継ぎ率を測りながら難問の扱いを改善します。上限を超える案は、価値が高くてもそのままでは選べません。",
         "point": "費用とSLAの上限内で価値を最大化",
         "src": "試験ガイド v1.1 分野1 Value-Based Architectural Decisions",
         "ox": {
@@ -5116,7 +5116,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "本番で届く入力の分布に似せ、まれで難しい例や困らせる入力も含めます。",
+        "explain": "ゴールデンデータセットは、本番で届く入力の分布に似せ、まれで難しい例や困らせる入力も含めて集めます。うまくいった例だけでは、成績は良く見えても本番の失敗を見落とします。",
         "src": "試験ガイド v1.1 分野4（Evaluation Coverage Gaps / Deriving Evaluations）、準備コース2（Evals as acceptance criteria）",
         "ox": {
           "a": "本番で起こる場面を、公開前に確かめられます。",
@@ -5181,7 +5181,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "先に作ると成功の定義が明確になり、設計の誤りを安いうちに見つけられます。以後の変更の関所にもなります。",
+        "explain": "評価は先に作ります。成功の定義がはっきりし、設計の誤りを直すのが安いうちに見つけられます。作った評価は、その後の変更を通すかどうかを判断する関所にもなります。",
         "src": "試験ガイド v1.1 分野4（Evaluation Coverage Gaps / Deriving Evaluations）、準備コース2（Evals as acceptance criteria）",
         "ox": {
           "a": "後回しにすると、直すのが高くつきます。",
@@ -5256,7 +5256,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "事業で困らない水準から決めます。試作の点数をそのまま目標にしません。",
+        "explain": "合格の線は、事業で困らない水準から決めます。そうすると、判定が事業の目的につながります。試作で出た点数をそのまま目標にすると、必要な水準と無関係な基準になります。",
         "src": "試験ガイド v1.1 分野4（Evaluation Coverage Gaps / Deriving Evaluations）、準備コース2（Evals as acceptance criteria）",
         "ox": {
           "a": "判定が事業の目的につながります。",
@@ -5324,7 +5324,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "形式のように答えが明確なものは、プログラムで判定します。速く安く、毎回同じ結果です。",
+        "explain": "決めた形式の JSON かどうかのように答えが明確なものは、プログラムで判定します。速く、安く、毎回同じ結果になります。AI の採点者は、解釈が必要な項目に使います。",
         "src": "試験ガイド v1.1 分野4（LLM-as-Judge / Experimental Design）、準備コース2（grading ladder, A/B, shadow testing）。偏りの名称の説明は一般的な知識で補足",
         "ox": {
           "a": "安く確実で、結果がぶれません。",
@@ -5392,7 +5392,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "AI の採点にも偏りがあります。人が採点した見本と突き合わせて、一致の度合いを確かめます。",
+        "explain": "AI の採点者（LLM-as-judge）にも偏りがあります。人が採点した見本と突き合わせて一致の度合いを確かめ（較正）、ずれがあれば直してから、信頼できる範囲で使います。",
         "src": "試験ガイド v1.1 分野4（LLM-as-Judge / Experimental Design）、準備コース2（grading ladder, A/B, shadow testing）。偏りの名称の説明は一般的な知識で補足",
         "ox": {
           "a": "偏りに気づき、直せます。",
@@ -5466,7 +5466,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "重視する指標と必要な件数を先に決め、無作為に分けて比べます。",
+        "explain": "2つの案を比べる実験では、重視する指標と必要な件数を先に決め、無作為に分けて比べます。結果を見てから指標を選ぶと、都合のよい結果を拾うことになります。",
         "src": "試験ガイド v1.1 分野4（LLM-as-Judge / Experimental Design）、準備コース2（grading ladder, A/B, shadow testing）。偏りの名称の説明は一般的な知識で補足",
         "ox": {
           "a": "偶然と実力を区別しやすくなります。",
@@ -5532,7 +5532,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "渡っていないのが原因なので、検索や道具の仕組みを直します。",
+        "explain": "正しい資料が渡っていなかったのなら、原因は検索やツールの側にあります。そこを直します。指示に「正確に」と書き足しても、渡っていない情報は出てきません。",
         "src": "試験ガイド v1.1 分野4（Root-Cause Isolation / Cost and Latency / Model Version Migration）、準備コース1（model change gate）、準備コース2（failure taxonomy, observability）",
         "ox": {
           "a": "原因の場所に手を打てます。",
@@ -5604,7 +5604,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "結果を見てから線を決めると都合よく動かせます。先に決めて、新旧を同じ評価で比べます。",
+        "explain": "モデルの版を移行するときは、合格の線を先に決めて、新旧を同じ評価で比べます。結果を見てから線を決めると都合よく動かせてしまい、判断が恣意的になります。",
         "src": "試験ガイド v1.1 分野4（Root-Cause Isolation / Cost and Latency / Model Version Migration）、準備コース1（model change gate）、準備コース2（failure taxonomy, observability）",
         "ox": {
           "a": "判断が恣意的になります。",
@@ -5677,7 +5677,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "1件あたりの量を見る。モデルと命中率を確認。変更の日と照らす。",
+        "explain": "費用は、読み書きするトークンの量、使うモデル、キャッシュの当たる割合で決まります。件数が同じで費用が増えたなら、依頼ごとのこの内訳を調べ、いつの変更と重なるかを照らし合わせます。",
         "src": "試験ガイド v1.1 分野4 Cost and Latency Optimization",
         "point": "費用の内訳の分析",
         "ox": {
@@ -5800,7 +5800,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "入力と期待の組。本番に似せる。変更の前後で同じ物差し。",
+        "explain": "ゴールデンデータセットは、テストに使う入力と、期待する答え（合格の条件）の集まりです。本番に似た事例をそろえておくと、指示やモデルを変える前後を、同じ物差しで比べられます。学習用のデータではありません。",
         "src": "試験ガイド v1.1 分野4 Deriving Evaluations from Business Processes",
         "point": "ゴールデンデータセット",
         "ox": {
@@ -5919,7 +5919,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "失敗から欠けた指標を探す。事例を足して再現する。仕様に合わせて更新する。",
+        "explain": "評価は合格するのに本番で不具合が出るなら、評価が本番を映していない可能性を疑います。テストが古く、変わった部分や実際の場面を測っていないと、不具合は見えません。失敗した事例を足して、再現できることを確かめます。",
         "src": "試験ガイド v1.1 分野4 Evaluation Coverage Gaps",
         "point": "評価の抜けと古さ",
         "ox": {
@@ -6042,7 +6042,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "影響なしで試すならシャドー。副作用は止める。反応を測るなら A/B。",
+        "explain": "シャドーテストは、利用者には今の版の結果を返しながら、同じ依頼を裏で新しい版にも流して比べる方法です。利用者に影響を出さず、実際の依頼の分布で評価できます。送信などの副作用は止めておきます。",
         "src": "試験ガイド v1.1 分野4 Experimental Design for Configuration Comparison",
         "point": "シャドーテスト",
         "ox": {
@@ -6169,7 +6169,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "解釈の要る大量採点は AI。基準表を具体的にする。人と較正して使う。",
+        "explain": "分かりやすさのように解釈が必要な項目を大量に採点するには、AI の採点者（LLM-as-judge）が向きます。ただし、基準表を具体的にし、人の採点した見本と合わせて（較正して）、信頼できる範囲を確かめます。",
         "src": "試験ガイド v1.1 分野4 LLM-as-Judge Design and Bias",
         "point": "較正した LLM-as-judge",
         "ox": {
@@ -6288,7 +6288,7 @@ window.QUESTION_SETS = [
         "answer": [
           "d"
         ],
-        "explain": "長さの偏りは verbosity bias。基準は必要な要素で書く。人と比べて確かめる。",
+        "explain": "内容が同じなのに長い回答を高く評価する偏りは、長さの偏り（verbosity bias）です。基準表を必要な要素で書き、人の判定と比べて確かめます。順番の偏りや、自分と同じモデルを高く評価する偏りとは区別します。",
         "src": "試験ガイド v1.1 分野4 LLM-as-Judge Design and Bias",
         "point": "長さの偏り（verbosity bias）",
         "ox": {
@@ -6405,7 +6405,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "区分ごとに線と比べる。下回れば残すか直す。提供終了の期限を管理する。",
+        "explain": "平均点が上がっても、合格の線を下回る区分があれば、事前の線に従って判断します。その区分は当面今の版を使い続けるなどして、原因を直してから移します。測定から外すと、問題が見えなくなるだけです。",
         "src": "試験ガイド v1.1 分野4 Model Version Migration",
         "point": "区分ごとの回帰と移行の判断",
         "ox": {
@@ -6536,7 +6536,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "集中している所を特定する。原因に効く手を打つ。品質の下限を評価で守る。",
+        "explain": "費用の80%が5%の長い案件に集中しているので、そこの原因（添付の丸ごとの読み直し）に手を打ちます。必要な箇所の検索、固定部分のキャッシュ、区切りでの要約を使い、品質の下限は同じ評価で確かめます。",
         "point": "費用の集中箇所への最適化",
         "src": "試験ガイド v1.1 分野4 Cost and Latency Optimization",
         "ox": {
@@ -6673,7 +6673,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "モデルが担う工程を評価する。基準は事業の損失から。本番の分布を覆う。",
+        "explain": "評価は、モデルが担う工程と事業の損失に結びつけます。差し戻しの主な原因は読み取りの誤りと不足の見落としなので、その2つを実際の分布とまれな様式で測ります。人の審査結果との一致や公開の順位表では判断できません。",
         "point": "業務の判断に対応する評価の設計",
         "src": "試験ガイド v1.1 分野4 Deriving Evaluations from Business Processes",
         "ox": {
@@ -6800,7 +6800,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "失敗が現れる次元を足す。主張ごとに根拠を確かめる。直す前に不合格になるか確認。",
+        "explain": "起きた失敗は、資料に無い条件の付け足しです。結論の正誤だけを見る指標では捉えられないので、各主張が渡した資料に基づくか（groundedness）を採点する指標と、付け足しを誘いやすい事例を加えます。",
         "point": "本番の失敗から欠けた指標を特定する",
         "src": "試験ガイド v1.1 分野4 Evaluation Coverage Gaps",
         "ox": {
@@ -6936,7 +6936,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "同じ事例で比べる。複数回でばらつきを知る。基準は先に決める。",
+        "explain": "実行のたびに点が動くなら、1回ずつの差は偶然かもしれません。同じ事例を両方の構成で複数回実行し、事例ごとに対にして差を比べ、ばらつきより差が大きいかを事前に決めた基準で判断します。",
         "point": "ばらつきと差を分ける実験設計",
         "src": "試験ガイド v1.1 分野4 Experimental Design for Configuration Comparison",
         "ox": {
@@ -7073,7 +7073,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "順を入れ替えて採点する。項目ごとの基準で判定。人の採点と較正する。",
+        "explain": "毎回同じ順で見せると、採点者の順番の偏りが結果に混ざります。提示順を入れ替える（無作為化する）、基準表の項目ごとに判定させる、人の採点と較正する、で直します。件数を増やしても偏りは消えません。",
         "point": "順番の偏りへの対策",
         "src": "試験ガイド v1.1 分野4 LLM-as-Judge Design and Bias",
         "ox": {
@@ -7209,7 +7209,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "期限から逆算する。原因に合う対応を選ぶ。戻せるうちに段階的に移す。",
+        "explain": "原因が指示への反応の違いで、期限に6週間あるので、表の文書向けに指示を調整して同じ評価を再実行し、合格してから段階的に切り替えます。進み具合の確認日と戻し方も決めます。弱い項目を評価から外してはいけません。",
         "point": "提供終了の期限と回帰結果による対応",
         "src": "試験ガイド v1.1 分野4 Model Version Migration",
         "ox": {
@@ -7354,7 +7354,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "最初の異常をたどる。失敗は隠さず伝える。欠落を推測で埋めさせない。",
+        "explain": "トレースをたどると、最初の異常はツールの権限エラーが空の成功として返ったことです。失敗を種類つきで返させ、欠落は欠落として扱う仕組みにし、権限も直します。モデルの変更や指示の追加では、欠けた材料は補えません。",
         "point": "トレースからの根本原因の切り分け",
         "src": "試験ガイド v1.1 分野4 Root-Cause Isolation from Logs and Traces",
         "ox": {
@@ -7513,7 +7513,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "操作が実行される直前に、権限と条件を規則で確かめます。出力の点検は言葉を見るもので、行動は止められません。",
+        "explain": "操作を防ぐ点検は、ツールを実行する直前に置き、権限と条件を規則で確かめます。出力の点検は言葉を見るもので、実行後では起きた返金などの操作を止められません。",
         "src": "試験ガイド v1.1 分野5（Guardrail Placement）、準備コース3（alignment boundary, guardrails, fail open/closed）",
         "ox": {
           "a": "行動そのものを止められる場所です。",
@@ -7578,7 +7578,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "一般的な安全の訓練は、あなたの会社の決まりを知りません。自社のルールは仕組みで守ります。",
+        "explain": "Claude の一般的な安全の訓練は、あなたの会社の閲覧ルールを知りません。自社独自の決まりは、権限の確認などの仕組みを自分たちで用意して守ります。",
         "src": "試験ガイド v1.1 分野5（Guardrail Placement）、準備コース3（alignment boundary, guardrails, fail open/closed）",
         "ox": {
           "a": "自社の決まりが守られないまま公開するおそれがあります。",
@@ -7645,7 +7645,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "点検できないときは止める（fail closed）のが基本です。素通りは守りが無いのと同じです。",
+        "explain": "影響の大きい操作では、点検できないときは操作を止めるのが基本です（fail closed）。点検を飛ばして通すと、守られているように見えて何も確かめていない状態になります。",
         "src": "試験ガイド v1.1 分野5（Guardrail Placement）、準備コース3（alignment boundary, guardrails, fail open/closed）",
         "ox": {
           "a": "守りが働かない間の被害を防げます。",
@@ -7713,7 +7713,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "読み込む内容に指示を混ぜる手口で、間接的なプロンプトインジェクションです。指示として扱いません。",
+        "explain": "読み込ませるメールや文書に指示を混ぜて AI を操ろうとする手口が、間接的なプロンプトインジェクションです。取り込んだ内容は信頼できない情報として扱い、指示として従いません。",
         "src": "試験ガイド v1.1 分野5（Prompt Injection / Risk Assessment）、準備コース3（risk categories, injection, Skill supply chain）",
         "ox": {
           "a": "手口を正しく見分けると、対策の場所が分かります。",
@@ -7775,7 +7775,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "検索文書やツール結果も外からの入り口です。誰が書き込めるかを確かめ、信頼できない内容として扱います。",
+        "explain": "外からの入り口は、利用者の入力だけではありません。検索した文書やツールの結果にも指示が混じることがあります。誰が書き込めるかを確かめ、信頼できない内容として扱います。",
         "src": "試験ガイド v1.1 分野5（Prompt Injection / Risk Assessment）、準備コース3（risk categories, injection, Skill supply chain）",
         "ox": {
           "a": "抜けが残ります。",
@@ -7844,7 +7844,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "中身を確かめ、権限を絞った環境（サンドボックス）で動かします。",
+        "explain": "他の人が作ったスキルは、使う前に中身を調べ、権限を絞った環境（サンドボックス）で動かします。説明文と実際の動きが違うと、全権限では被害がそのまま広がります。",
         "src": "試験ガイド v1.1 分野5（Prompt Injection / Risk Assessment）、準備コース3（risk categories, injection, Skill supply chain）",
         "ox": {
           "a": "事前の審査と、被害を限る仕組みの両方がそろいます。",
@@ -7912,7 +7912,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "戻せるか、影響の大きさ、確信度で、人に回すものを絞ります。",
+        "explain": "承認が多すぎると、読まずに承認するようになります（承認疲れ）。戻せるか、影響の大きさ、確信度で人に回すものを絞ると、本当に必要な確認に集中できます。",
         "src": "試験ガイド v1.1 分野5（Human-in-the-Loop / Compliance Controls / Bias）、準備コース3（review routing, compliance register, fairness）。法令の説明は入門向けの概要",
         "ox": {
           "a": "本当に必要な確認に集中できます。",
@@ -7981,7 +7981,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "対策が実際に効いていることを示す証拠（設定、記録、契約など）と担当者が必要で、定期的に確かめ直します。",
+        "explain": "設計書の記述は、対策の予定を示すだけです。実際に効いていることを示す証拠（設定、記録、契約など）と担当者をそろえ、定期的に確かめ直すと、監査で説明できます。",
         "src": "試験ガイド v1.1 分野5（Human-in-the-Loop / Compliance Controls / Bias）、準備コース3（review routing, compliance register, fairness）。法令の説明は入門向けの概要",
         "ox": {
           "a": "監査で示せないと、守っていると認められないおそれがあります。",
@@ -8050,7 +8050,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "検索する資料、指示の言い回し、例の選び方、結果の振り分けなど、使う側からも偏りが入ります。",
+        "explain": "偏りは、モデルだけから生まれるわけではありません。検索する資料、指示の言い回し、例の選び方、結果の振り分けなど、使う側の仕組みからも入るので、自分たちで確かめます。",
         "src": "試験ガイド v1.1 分野5（Human-in-the-Loop / Compliance Controls / Bias）、準備コース3（review routing, compliance register, fairness）。法令の説明は入門向けの概要",
         "ox": {
           "a": "自分たちの原因を見逃します。",
@@ -8123,7 +8123,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "対策に担当を付ける。効いている証拠を残す。定期的に確かめ直す。",
+        "explain": "義務への対応では、技術的な対策に加えて、誰が責任を持つか（担当者）と、実際に効いていることを示す証拠をそろえます。これで監査に説明できます。口頭の約束は、後から確かめられません。",
         "src": "試験ガイド v1.1 分野5 Architectural Controls for Compliance Obligations",
         "point": "対策・担当・証跡の組",
         "ox": {
@@ -8244,7 +8244,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "原因の場所を特定する。原因に合う対策を取る。区分ごとに測り直す。",
+        "explain": "偏りは、原因の場所に合う対策で直します。お手本の例が一方の場合に偏っていたなら、実際の分布に合わせて例を釣り合わせ、効果を区分ごとに測り直します。見ないことや短くすることでは直りません。",
         "src": "試験ガイド v1.1 分野5 Bias Source Identification and Mitigation",
         "point": "例の偏りへの対策",
         "ox": {
@@ -8379,7 +8379,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "実行の可否は規則と権限で。実行の直前に確かめる。理由を記録する。",
+        "explain": "ツールを実行してよいかは、許可した操作の一覧と本人の権限にもとづく規則で、実行の直前に判定します。同じ条件なら同じ結果になり、言葉で言いくるめられません。モデルの自信や実行後の点検では防げません。",
         "src": "試験ガイド v1.1 分野5 Guardrail Placement",
         "point": "ツール実行の認可は規則で",
         "ox": {
@@ -8497,7 +8497,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "戻せない大きな操作は実行前に承認。戻せる小さな操作は後で確認。承認に判断材料を添える。",
+        "explain": "実行の前に人の承認を置くのは、取り消せず、影響の大きい操作です。高額の支払いはその典型です。下書きや要約のように戻せて影響の小さい作業は、後からの抜き取り確認で足ります。",
         "src": "試験ガイド v1.1 分野5 Human-in-the-Loop Checkpoints",
         "point": "実行前の承認が必要な操作",
         "ox": {
@@ -8618,7 +8618,7 @@ window.QUESTION_SETS = [
         "answer": [
           "d"
         ],
-        "explain": "外の内容は信用しない。権限は小さく。重大な操作は確認する。",
+        "explain": "取り込んだ文書に仕込まれた命令（間接プロンプトインジェクション）には、内容の点検、権限の最小化、重大な操作の人による確認で備えます。権限を広げるのは逆で、乗っ取られたときの被害が大きくなります。",
         "src": "試験ガイド v1.1 分野5 Prompt Injection Surface and Controls",
         "point": "インジェクション対策として不適切なもの",
         "ox": {
@@ -8740,7 +8740,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "起こりやすさと影響で並べる。対策と担当を決める。変更のたびに見直す。",
+        "explain": "限られた時間では、危険を曝露（起こりやすさ×影響の大きさ）で比べ、大きいものから対策と担当を決めます。直しやすさや話題性で順番を決めると、重大な危険が後回しになります。変更のたびに見直します。",
         "point": "曝露（起こりやすさと影響）による順位",
         "src": "試験ガイド v1.1 分野5 Risk Assessment and Ranking",
         "ox": {
@@ -8862,7 +8862,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "義務ごとに統制を対応させる。似た約束を混同しない。証跡と担当を持つ。",
+        "explain": "義務は1つずつ統制に対応させます。地域内の処理には経路の選定、保持しないことには設定の確認、参照の追跡には監査ログと定期確認を、担当者付きで用意します。「学習に使わない」は「保持しない」とは別の約束です。",
         "point": "義務を証明できる統制の組",
         "src": "試験ガイド v1.1 分野5 Architectural Controls for Compliance Obligations",
         "ox": {
@@ -8987,7 +8987,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "どこに偏りがあるか切り分ける。測る側を直して較正する。直した後に測り直す。",
+        "explain": "偏りがどこで生まれているかを切り分けます。入力や資料に差がなく、採点の AI が方言を低く採点していたので、直すのは評価の側です。基準と採点者を直して人の判定と区分ごとに較正し、評価をやり直します。",
         "point": "原因の切り分け（評価の設計の偏り）",
         "src": "試験ガイド v1.1 分野5 Bias Source Identification and Mitigation",
         "ox": {
@@ -9123,7 +9123,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "漏れる経路を特定する。実行の直前で権限を照合。正当な利用は通す。",
+        "explain": "漏れる経路は、回答の文章ではなくツールの実行です。データ取得とファイル出力の実行時に、利用者の部署と対象を規則で照合し、権限外は拒否して記録します。自部署の依頼はそのまま通り、正当な利用を妨げません。",
         "point": "悪用の経路を塞ぐ関門の位置",
         "src": "試験ガイド v1.1 分野5 Guardrail Placement",
         "ox": {
@@ -9254,7 +9254,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "取り消せない操作の直前に関門。判断材料をまとめて示す。戻せる工程は止めない。",
+        "explain": "承認だらけにすると、中身を見ない承認になります。抽出や文面、テスト送信は自動で進め、取り消せない本送信の直前に、件数・条件・文面・テスト結果をまとめて確認します。規則の検査で異常があれば自動で止めます。",
         "point": "一括操作の関門の置き方",
         "src": "試験ガイド v1.1 分野5 Human-in-the-Loop Checkpoints",
         "ox": {
@@ -9389,7 +9389,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "外の内容は指示にしない。参照と送信を絞る。重大な出口は人が確認。",
+        "explain": "注入の攻撃は、指示を受け入れさせ、情報を参照し、外へ送ることで成立します。外部の内容は指示と区切り、送信は下書きまでにして人が確認し、宛先と参照範囲を絞ります。強い指示だけでは防ぎきれません。",
         "point": "取り込む内容の経路ごとの対策",
         "src": "試験ガイド v1.1 分野5 Prompt Injection Surface and Controls",
         "ox": {
@@ -9520,7 +9520,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "起こりやすさと影響の両方で。甚大な危険を先に。台帳に担当と証拠を残す。",
+        "explain": "危険は、起こりやすさと影響を合わせた曝露で順位を付けます。影響が甚大で起こりうる情報漏えいが最優先、次に業務を止める利用枠の使い切り、最後に軽微な表示の乱れです。頻度や直しやすさだけで並べません。",
         "point": "曝露による危険の順位付け",
         "src": "試験ガイド v1.1 分野5 Risk Assessment and Ranking",
         "ox": {
@@ -9659,7 +9659,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "釣り合いのよい Sonnet から始め、評価の結果で上げ下げします。移る根拠は測定です。",
+        "explain": "モデル選びは、賢さ・速さ・費用の釣り合いがよい Sonnet を起点にし、テストの結果を見て Haiku や Opus へ上げ下げするのがよく勧められる方法です。移る根拠は測定の結果にします。",
         "src": "試験ガイド v1.1 分野2（Model Tier Selection / Reasoning Effort）、準備コース1（model selection, extended thinking）。モデルの顔ぶれと設定名は変わりやすいので要確認",
         "ox": {
           "a": "費用と品質の根拠を持って、調整していけます。",
@@ -9720,7 +9720,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "考える過程も出力のように費用がかかり、時間も延びます。効果が必要な所に配分します。",
+        "explain": "拡張思考（extended thinking）で考える過程も費用がかかり、待ち時間も延びます。いつも最大にするのではなく、難しい判断のように効果が必要な所に配分します。",
         "src": "試験ガイド v1.1 分野2（Model Tier Selection / Reasoning Effort）、準備コース1（model selection, extended thinking）。モデルの顔ぶれと設定名は変わりやすいので要確認",
         "ox": {
           "a": "費用と待ち時間が増えるので、誤りです。",
@@ -9783,7 +9783,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "返してほしい形を具体的に指定します。プログラムで読むなら、形式を指定する機能と検証も使います。",
+        "explain": "返答の形がばらつくときは、まず返してほしい形を指示で具体的に指定します。プログラムで読む場合は、形式を指定する機能と検証も使います。長く考えさせても、形は伝わりません。",
         "src": "試験ガイド v1.1 分野2（System Prompt Diagnosis / Prompting Technique Selection）、準備コース1（system prompts, techniques）",
         "ox": {
           "a": "指定した形がそのまま手がかりになり、ばらつきが減ります。",
@@ -9848,7 +9848,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "例が偏ると、それが普通だと受け取られます。実際に来る場合の幅に合わせて選びます。",
+        "explain": "お手本（few-shot の例）が同じ種類に偏ると、それが普通だと受け取られ、出力も偏ります。実際に来る場合の幅に合わせて、違う種類の例を選びます。",
         "src": "試験ガイド v1.1 分野2（System Prompt Diagnosis / Prompting Technique Selection）、準備コース1（system prompts, techniques）",
         "ox": {
           "a": "偏りが出力に移るので、誤りです。",
@@ -9915,7 +9915,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "まず例なし（zero-shot）で指示を明確にします。足りなければ例や構造化を足します。",
+        "explain": "簡単な仕事は、まず例なし（zero-shot）で指示を明確にして頼み、足りるかを確かめます。足りなければ例や構造を足します。最初から多くの例や長い考察を付けると、費用と時間が増えます。",
         "src": "試験ガイド v1.1 分野2（System Prompt Diagnosis / Prompting Technique Selection）、準備コース1（system prompts, techniques）",
         "ox": {
           "a": "少ない費用で足りるかを先に確かめられます。",
@@ -9984,7 +9984,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "キャッシュは先頭から同じ部分に効くので、変わらない内容を前、依頼ごとに変わる内容を後ろに置きます。",
+        "explain": "プロンプトキャッシュは、先頭から同じ内容が続く部分に効きます。変わらない指示を前に、依頼ごとに変わる内容を後ろに置くと、再利用できる部分が長くなります。",
         "src": "試験ガイド v1.1 分野2（Context Composition / Cache Breakpoints / Context Lifecycle）、準備コース1（context strategy, caching, Skills）。Context editing と Memory tool の説明は一般的な知識で補足（要確認）",
         "ox": {
           "a": "先頭の一致が長くなり、再利用できます。",
@@ -10048,7 +10048,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "要約は枠を空けますが、数値や一度だけ出た注意点が落ちることがあります。残す値は決めて保存します。",
+        "explain": "要約への置き換え（compaction）は枠を空けますが、番号などの数値や、一度だけ出た注意点が落ちることがあります。残したい値は決めて、要約とは別に保存します。",
         "src": "試験ガイド v1.1 分野2（Context Composition / Cache Breakpoints / Context Lifecycle）、準備コース1（context strategy, caching, Skills）。Context editing と Memory tool の説明は一般的な知識で補足（要確認）",
         "ox": {
           "a": "損失が起こりうる、という理解に合っています。",
@@ -10110,7 +10110,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "手順をスキルとしてまとめると、版を管理して配布でき、必要なときに読み込まれます。",
+        "explain": "複数のチームで使う手順は、スキルとしてまとめます。版を管理して配布でき、必要なときに読み込まれ、直す場所も1か所です。指示文のコピーを各自が持つと、内容がずれていきます。",
         "src": "試験ガイド v1.1 分野2（Context Composition / Cache Breakpoints / Context Lifecycle）、準備コース1（context strategy, caching, Skills）。Context editing と Memory tool の説明は一般的な知識で補足（要確認）",
         "ox": {
           "a": "同じ内容を保ちながら、更新も一か所でできます。",
@@ -10176,7 +10176,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "固定は前、変動は後ろ。呼び出しの頻度を見る。使用量で効果を確かめる。",
+        "explain": "プロンプトキャッシュは、先頭から同じ内容が続く部分を再利用します。指示の先頭に毎回違う内容があると、後ろが同じでも使えません。固定の内容は前に、変わる内容は後ろに置き、効果は使用量で確かめます。",
         "src": "試験ガイド v1.1 分野2 Cache Breakpoints and Reusable Packaging",
         "point": "キャッシュが効かない構成",
         "ox": {
@@ -10296,7 +10296,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "内訳を実測する。不要と過剰から減らす。品質を確かめる。",
+        "explain": "削減は、まず内訳の実測から始めます。指示、ツール定義、検索結果、会話履歴のどこが大きいかを使用量で確かめ、使っていない部分や過剰な部分から減らします。内容を確かめずに削ると、品質が落ちます。",
         "point": "コンテキストの内訳と削減",
         "src": "試験ガイド v1.1 分野2 Context Composition and Token Economics",
         "ox": {
@@ -10413,7 +10413,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "速さと費用なら軽い階層。品質は評価で確かめる。段ごとに使い分ける。",
+        "explain": "速さと費用を最優先にする大量の振り分けには、一般に軽量な階層の Haiku が合います。ただし、品質が要件を満たすかは評価で確かめます。仕事の段ごとに階層を使い分けるのが基本です。",
         "src": "試験ガイド v1.1 分野2 Model Tier Selection",
         "point": "モデル階層と拘束する条件",
         "ox": {
@@ -10542,7 +10542,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "失敗の型を見極める。見落としには順を追う推論。効果は評価で測る。",
+        "explain": "条件の見落としという失敗には、順を追って考えさせる指示や、考える機能（拡張思考）が候補になります。条件を1つずつ確認する過程ができるからです。効果は評価で測ります。指示を消すと悪化します。",
         "src": "試験ガイド v1.1 分野2 Prompting Technique Selection",
         "point": "失敗の型に合う手法（推論させる）",
         "ox": {
@@ -10671,7 +10671,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "またぐならメモに残す。会話内の整理は削除と要約。古いメモは更新する。",
+        "explain": "会話をまたいで残したい決定は、外のメモに書き出し、必要なときに読み返します。モデルは、渡されない内容を次の会話に引き継ぎません。古い内容を消すだけでは枠が空くだけで、決定は残りません。",
         "src": "試験ガイド v1.1 分野2 Reasoning Effort and Context Lifecycle",
         "point": "会話をまたぐ記憶（memory）",
         "ox": {
@@ -10800,7 +10800,7 @@ window.QUESTION_SETS = [
         "answer": [
           "d"
         ],
-        "explain": "範囲と形式は指示に書く。秘密は渡さない。直したら評価し直す。",
+        "explain": "システムプロンプトには、扱う範囲や返す形式などの指示を書きます。パスワードのような秘密の値は書きません。出力や記録を通じて漏れる可能性があるためで、認証は仕組みの側で扱います。",
         "src": "試験ガイド v1.1 分野2 System Prompt Diagnosis and Revision",
         "point": "システムプロンプトに書くもの・書かないもの",
         "ox": {
@@ -10920,7 +10920,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "変わりにくい順に並べる。境目に区切りを置く。手順は版を管理して配る。",
+        "explain": "プロンプトキャッシュは、先頭から一致する部分が再利用されます。めったに変わらない共通手順、チーム規則、案件の文書の順に並べて境目に区切りを置き、手順はスキルなどの部品にまとめて版を管理します。",
         "point": "安定した内容を先に置く区切りと、再利用の形",
         "src": "試験ガイド v1.1 分野2 Cache Breakpoints and Reusable Packaging",
         "ox": {
@@ -11059,7 +11059,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "大きい部分から手を打つ。固定はキャッシュ、変動は絞る。品質は評価で確認。",
+        "explain": "削減は、内訳の大きい部分から安全な方法で行います。約70%の固定の指示と規程は先頭に置いてプロンプトキャッシュで再利用し、約25%の検索結果は関連の高いものに絞って、品質を評価で確かめます。",
         "point": "呼び出し量を踏まえたコンテキスト削減",
         "src": "試験ガイド v1.1 分野2 Context Composition and Token Economics",
         "ox": {
@@ -11193,7 +11193,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "段ごとに必要な力を測る。満たす中で軽い方を選ぶ。全体の評価も行う。",
+        "explain": "段ごとに、品質の基準を満たすいちばん軽い階層を選びます。分類と要約は軽い階層で足りるので下げ、苦情の返信案だけは基準を満たす上位の階層を使います。全段をそろえると、品質か費用のどちらかを損ないます。",
         "point": "拘束条件を満たす段階別のモデル選定",
         "src": "試験ガイド v1.1 分野2 Model Tier Selection",
         "ox": {
@@ -11318,7 +11318,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "失敗の型を見極める。形の問題は形の指定で直す。検証と評価は続ける。",
+        "explain": "判断は正しく、崩れているのは出力の形だけです。スキーマで形を指定する構造化出力（ツール使用など）にして、結果を検証します。拡張思考や多数の例を足すと費用が増え、形の保証にもなりません。",
         "point": "形式の崩れに合う手法の選定",
         "src": "試験ガイド v1.1 分野2 Prompting Technique Selection",
         "ox": {
@@ -11452,7 +11452,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "難所に推論を配る。古い結果は整理する。決定は外に保存する。",
+        "explain": "長い作業では、力のかけ方と情報の残し方を分けて考えます。難しい設計の段に推論を多く配り、くり返しは少なくします。古いツール結果は取り除き、決定と制約はメモに保存して参照すると、終盤でも忘れません。",
         "point": "長時間作業の推論の配分と情報の扱い",
         "src": "試験ガイド v1.1 分野2 Reasoning Effort and Context Lifecycle",
         "ox": {
@@ -11586,7 +11586,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "症状から抜けを特定する。範囲・根拠・形を定める。必要な幅は残す。",
+        "explain": "症状ごとに、指示に足りない指定を補います。扱う範囲と断り方、資料に無い場合の振る舞い、回答の形の目安を明記します。「必ず3文」のような締めすぎは別の不具合を生むので、状況による幅は残します。",
         "point": "指定の不足の診断と、締めすぎない改訂",
         "src": "試験ガイド v1.1 分野2 System Prompt Diagnosis and Revision",
         "ox": {
@@ -11714,7 +11714,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "部署の推進役が先に使って見本を作り、少人数ずつ広げます。一斉の有効化だけでは定着しにくくなります。",
+        "explain": "広めるときは、部署の推進役が先に使って見本を作り、少人数ずつ広げます。身近な相談先がある状態で進められます。一斉に有効化するだけでは困りごとが一気に出て、定着しにくくなります。",
         "src": "試験ガイド v1.1 分野7（Packaging and Distributing Claude Code Workflows）、準備コース5（team setup, Skills distribution）",
         "ox": {
           "a": "身近な見本と相談先がある状態で広げられます。",
@@ -11787,7 +11787,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "共有物の悪い変更は全員に広がります。版を管理し、戻せる形で配ります。",
+        "explain": "共有する手順に悪い変更が入ると、全員に広がります。版を管理して、前の版に戻せる形で配ります。版や戻し方がないと、誤りが広がったまま修正を待つことになります。",
         "src": "試験ガイド v1.1 分野7（Packaging and Distributing Claude Code Workflows）、準備コース5（team setup, Skills distribution）",
         "ox": {
           "a": "誤りが全員に広がったまま直るのを待つことになります。",
@@ -11854,7 +11854,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "管理者がまとめて配る管理設定に置き、各チームが変えられないようにします。",
+        "explain": "会社として必ず守らせたい設定は、管理者がまとめて配る管理設定（managed settings）に置きます。全員に同じ制御がかかり、各自で外せません。個人設定では守りがそろいません。",
         "src": "試験ガイド v1.1 分野7（Packaging and Distributing Claude Code Workflows）、準備コース5（team setup, Skills distribution）",
         "ox": {
           "a": "全員に同じ制御がかかり、勝手に外せません。",
@@ -11922,7 +11922,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "許可を必要最小に絞り、隔離した環境で動かします。",
+        "explain": "人が見ていない自動実行では、許可する操作を必要最小に絞り、隔離した環境で動かします。誤りや攻撃があっても、被害の範囲を小さくできます。確認をすべて飛ばして本番で動かすのは危険です。",
         "src": "試験ガイド v1.1 分野7（Agent SDK and Claude Code Configuration / Accountability）、準備コース1（permission modes, hooks）、準備コース5（workflows, operational support）",
         "ox": {
           "a": "事故の範囲を小さくできます。",
@@ -11990,7 +11990,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "テストは確認の一部です。取り込む人が、何をするコードでなぜそうなのかを説明できることが必要です。",
+        "explain": "テストは確認の一部にすぎません。AI が生成したコードでも、取り込む人が「何をするコードで、なぜそうなのか」を説明できることが必要です。理解がないと、問題の発見と修正が難しくなります。",
         "src": "試験ガイド v1.1 分野7（Agent SDK and Claude Code Configuration / Accountability）、準備コース1（permission modes, hooks）、準備コース5（workflows, operational support）",
         "ox": {
           "a": "理解のない取り込みは、問題の発見と修正を難しくします。",
@@ -12063,7 +12063,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "取り込む人が説明できる。同じ基準で確認する。最終の判断は人。",
+        "explain": "AI が生成したコードも、取り込む人が内容を理解して説明できることを条件にし、人が書いたコードと同じレビューと検査を通します。テストの合格や AI のレビューだけで承認すると、責任の持ち主があいまいになります。",
         "point": "取り込む人の責任",
         "src": "試験ガイド v1.1 分野7 Accountability for AI-Generated Code",
         "ox": {
@@ -12183,7 +12183,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "承認前に変えないなら plan。自動の編集は acceptEdits。確認なしは隔離環境で。",
+        "explain": "Claude Code の plan モードは、調査して計画を作る段階ではファイルを書き換えず、人の承認後に実行に進みます。acceptEdits は編集を自動で認め、bypassPermissions は確認を飛ばすので、目的に合いません。",
         "src": "試験ガイド v1.1 分野7 Agent SDK and Claude Code Configuration",
         "point": "plan モード",
         "ox": {
@@ -12302,7 +12302,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "必ず実行するならフック。前で止め、後で検査する。共有は版管理する。",
+        "explain": "毎回必ず実行させたい処理は、フックで設定します。ファイル編集の後などの決まった出来事で自動実行されるので、モデルの判断に左右されません。指示文のお願いは、守られないことがあります。",
         "src": "試験ガイド v1.1 分野7 Agent SDK and Claude Code Configuration",
         "point": "フックによる確実な実行",
         "ox": {
@@ -12423,7 +12423,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "束ねて配るならプラグイン。版で更新と差し戻し。強制する制御は管理設定。",
+        "explain": "スキル、フック、サブエージェント、コマンド、MCP 設定をまとめて配る仕組みがプラグインです。版を付けて配布・更新でき、差し戻しもできます。手作業の配布では、版がそろわなくなります。",
         "src": "試験ガイド v1.1 分野7 Packaging and Distributing Claude Code Workflows",
         "point": "プラグインによる配布",
         "ox": {
@@ -12552,7 +12552,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "変更を小さくする。提出者の説明を必須に。機械の確認は自動化し、判断は人。",
+        "explain": "変更が増えても、人が理解して責任を持つ状態を保ちます。変更を小さく分け、提出者に目的と影響の説明を必須にします。機械的な確認は自動化し、人は設計と安全を見て承認します。緑のテストだけでは承認の根拠になりません。",
         "point": "レビュー工程と所有の維持",
         "src": "試験ガイド v1.1 分野7 Accountability for AI-Generated Code",
         "ox": {
@@ -12687,7 +12687,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "無人は非対話と最小の許可。禁止は仕組みで強制。取り込みは人が確認。",
+        "explain": "無人の実行では、確認に答える人がいません。隔離した環境で非対話にし、必要な編集とテスト実行だけを事前に許可します。禁止事項は拒否の規則やフックで強制し、変更は人のレビューを経て取り込みます。",
         "point": "無人の CI 実行の許可設定",
         "src": "試験ガイド v1.1 分野7 Agent SDK and Claude Code Configuration",
         "ox": {
@@ -12826,7 +12826,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "版つきで配る。安全の線は中央で強制。違いはチームに任せる。",
+        "explain": "共通で守る部分と、現場で変えてよい部分を分けます。手順は版つきのプラグインで配り、危険な許可の禁止や接続先の制限は管理設定で中央が強制し、対象や通知先はチームの設定に任せます。",
         "point": "組織への配布と中央の制御",
         "src": "試験ガイド v1.1 分野7 Packaging and Distributing Claude Code Workflows",
         "ox": {
@@ -12965,7 +12965,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "どうなると手軽でないと感じるかを聞き、確かめられる条件にします。",
+        "explain": "「手軽にしたい」のようなあいまいな要望は、何があると手軽でないと感じるかを聞き、確かめられる受け入れ条件にします。そのまま設計を始めると、相手の考えと違うものを作るおそれがあります。",
         "src": "試験ガイド v1.1 分野6（Unsupportable Commitments）、準備コース4（discovery, tradeoffs, demo）",
         "ox": {
           "a": "設計と評価に使える条件が得られます。",
@@ -13030,7 +13030,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "生成の仕組みは常に正しいとは保証できません。測れる目標と、誤りを防ぐ仕組みに言い換えます。",
+        "explain": "生成の仕組みは、常に正しいとは保証できません。「100%正しい」と約束せず、測れる目標と、人の確認など誤りを防ぐ仕組みに言い換えます。守れない約束は信頼を失います。",
         "src": "試験ガイド v1.1 分野6（Unsupportable Commitments）、準備コース4（discovery, tradeoffs, demo）",
         "ox": {
           "a": "守れず、信頼を失います。",
@@ -13099,7 +13099,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "得るもの、手放すもの、残る危険を並べ、選べる形で示します。",
+        "explain": "承認者には、得るもの、手放すもの、残る危険を並べて、選べる形で示します。納得して選べて、上司にも説明できます。長所だけでは判断の材料が欠け、後の不信につながります。",
         "src": "試験ガイド v1.1 分野6（Unsupportable Commitments）、準備コース4（discovery, tradeoffs, demo）",
         "ox": {
           "a": "承認者が納得して選び、上司にも説明できます。",
@@ -13167,7 +13167,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "選ばなかった案とその理由を残すと、同じ検討の繰り返しや、制約を破る変更を防げます。",
+        "explain": "後任が安全に変更できるように、選ばなかった案とその理由を残します。同じ検討の繰り返しや、制約を破る変更を防げます。完成した構成図だけでは、なぜその形なのかが分かりません。",
         "src": "試験ガイド v1.1 分野6（Architecture Decision Records / Operational Handoff）、準備コース4（feedback loop, SLA, documentation）",
         "ox": {
           "a": "理由が分かり、安全に変更できます。",
@@ -13235,7 +13235,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "数値を見るだけでは動きません。線、担当、行動を決めておきます。",
+        "explain": "監視の画面で数値が見えるだけでは、対応は始まりません。どの線を超えたら、誰が、何をするかを決めておきます。決めていないと、品質の劣化に気づいても放置されがちです。",
         "src": "試験ガイド v1.1 分野6（Architecture Decision Records / Operational Handoff）、準備コース4（feedback loop, SLA, documentation）",
         "ox": {
           "a": "劣化に対応できないままになります。",
@@ -13310,7 +13310,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "利用者が待てる時間、業務の重要さ、評価の結果などの根拠から決めます。",
+        "explain": "SLA の応答時間の目標は、利用者が待てる時間、業務の重要さ、評価の結果などの根拠から決めます。見栄えのよい数字を選ぶと、違反が続くか、利用者に意味のない目標になります。",
         "src": "試験ガイド v1.1 分野6（Architecture Decision Records / Operational Handoff）、準備コース4（feedback loop, SLA, documentation）",
         "ox": {
           "a": "守れて、利用者に意味のある目標になります。",
@@ -13382,7 +13382,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "却下した案と理由も書く。引き換えと残る危険を明記。前提は前提と書く。",
+        "explain": "ADR（アーキテクチャ決定記録）には、決定と理由に加えて、選ばなかった案、引き換えと残る危険、未確認の前提を書きます。後の人が背景と限界を理解して、安全に見直せます。長所だけの記録は役に立ちません。",
         "point": "ADR に書くべき内容",
         "src": "試験ガイド v1.1 分野6 Architecture Decision Records",
         "ox": {
@@ -13503,7 +13503,7 @@ window.QUESTION_SETS = [
         "answer": [
           "d"
         ],
-        "explain": "手順・依存・連絡先をそろえる。前提と期限を書く。模擬の障害で確かめる。",
+        "explain": "運用の引き継ぎで欠かせないのは、不具合の見分け方と戻し方をまとめた手順書、相談先、依存している外部サービスです。これらがないと、最初の障害で手が止まります。模擬の障害で、動けるか確かめます。",
         "src": "試験ガイド v1.1 分野6 Operational Handoff Completeness",
         "point": "引き継ぎで欠けると困るもの",
         "ox": {
@@ -13617,7 +13617,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "禁止と証明は自分から尋ねる。条件は確かめられる形に。未確認は未確認と書く。",
+        "explain": "聞き取りでは、「してはいけないこと」や「監査などで証明が必要なこと」をこちらから尋ねます。相手には当たり前で口に出にくく、後で見つかると作り直しになるからです。答えは確かめられる形にします。",
         "src": "試験ガイド v1.1 分野6 Unsupportable Commitments in Requirements and SLAs",
         "point": "聞き取りで掘り下げる内容",
         "ox": {
@@ -13737,7 +13737,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "守れない約束を見つける。本当の必要を確かめる。測れる形か構成の変更にする。",
+        "explain": "生成の出力は毎回同じになるとは限らないので、「一字一句同じ回答」は守れない約束です。本当に必要なのが判断の一貫性なら、規則で判定する仕組みなどに言い換えます。割合や線で示す目標は、測定して運用できます。",
         "src": "試験ガイド v1.1 分野6 Unsupportable Commitments in Requirements and SLAs",
         "point": "支えられない約束の発見",
         "ox": {
@@ -13857,7 +13857,7 @@ window.QUESTION_SETS = [
         "answer": [
           "a"
         ],
-        "explain": "制約に直接答える。未確認は未確認と書く。引き換えと残る危険を示す。",
+        "explain": "ADR（設計判断の記録）は、決め手の制約に直接答える文書です。地域の扱いを確認結果か未確認の前提として明記し、却下した案、引き換え、残る危険、確認の担当と期限を加えます。確認していないことは断言しません。",
         "point": "利害関係者の制約に答える ADR",
         "src": "試験ガイド v1.1 分野6 Architecture Decision Records",
         "ox": {
@@ -13992,7 +13992,7 @@ window.QUESTION_SETS = [
         "answer": [
           "c"
         ],
-        "explain": "線と行動を決める。期限のある依存を明記する。受け手が動けるか試す。",
+        "explain": "引き継ぎでは、受け手が自力で判断して動ける情報を渡します。指標のしきい値と対応手順、戻し方と相談先、想定した利用量、固定した版の提供終了の期限と移行の担当です。構成図だけでは、異常時に動けません。",
         "point": "引き継ぎの欠けた前提と依存",
         "src": "試験ガイド v1.1 分野6 Operational Handoff Completeness",
         "ox": {
@@ -14128,7 +14128,7 @@ window.QUESTION_SETS = [
         "answer": [
           "b"
         ],
-        "explain": "保証できない約束を直す。目的に合う目標と手順にする。前提と責任を明記する。",
+        "explain": "確率的に動く抽出は、「漏れゼロ」を保証できません。評価で測る検出率の目標と、法務の最終確認で見落としを防ぐ手順に言い換え、その前提を明記します。測れて守れる約束は残し、上位モデルへの期待で埋めません。",
         "point": "下書きの SLA の支えられない約束",
         "src": "試験ガイド v1.1 分野6 Unsupportable Commitments in Requirements and SLAs",
         "ox": {
