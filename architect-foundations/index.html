@@ -71,6 +71,14 @@
   .xl b { display: inline-block; font-size: .78rem; margin-right: 8px; color: var(--accent); }
   .xl.point { margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; font-weight: 600; }
   .xl.ana { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .xlong { white-space: normal; }
+  .xsec { margin-top: 18px; }
+  .xsec:first-child { margin-top: 4px; }
+  .xh { margin: 0 0 6px; font-size: .98rem; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  .xp { margin: 0 0 8px; line-height: 1.85; }
+  .xul { margin: 0 0 8px; padding-left: 1.4em; line-height: 1.8; }
+  .xul li { margin-bottom: 4px; }
+  .xcode { margin: 0 0 8px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font-size: .84rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Consolas, "Yu Gothic UI", monospace; }
   .tb-to { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-weight: 600; }
   .tb-map { margin: 14px 0; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); padding: 10px 14px; }
   .tb-map .mh { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
@@ -649,10 +657,25 @@
   function extraLine(cls, label, text) {
     return text ? h("span", { class: "xl " + cls }, [h("b", { text: label })].concat(annotate(text))) : null;
   }
+  // 長い解説（見出しごとの区切り）。data/long の中身
+  function longBlock(b) {
+    if (typeof b === "string") return h("p", { class: "xp" }, annotate(b));
+    if (b.code) return h("pre", { class: "xcode", text: b.code });
+    if (b.terms) return h("ul", { class: "xul" }, b.terms.map(function (t) { return h("li", null, [h("strong", { text: t[0] + "：" })].concat(annotate(t[1]))); }));
+    if (b.flow) return h("div", { class: "tb-flow" }, [].concat.apply([], b.flow.map(function (t, i) { return (i ? [h("span", { class: "fa", text: "→" })] : []).concat([h("span", { class: "fb", text: t })]); })));
+    return h(b.ol ? "ol" : "ul", { class: "xul" }, (b.ol || b.ul || []).map(function (t) { return h("li", null, annotate(t)); }));
+  }
   function explainBlock(q) {
     var point = extraLine("point", "Claudeの用語", q.point);
-    var body = annotate(q.explain);
-    var ana = extraLine("ana", "たとえるなら", q.analogy);
+    var body, ana = null;
+    if (q.long) {
+      body = [h("div", { class: "xlong" }, q.long.map(function (sec) {
+        return h("div", { class: "xsec" }, [h("h4", { class: "xh", text: sec[0] })].concat(sec.slice(1).map(longBlock)));
+      }))];
+    } else {
+      body = annotate(q.explain);
+      ana = extraLine("ana", "たとえるなら", q.analogy);
+    }
     return h("div", { class: "explain" }, [
       h("span", { class: "bt", text: "解説" }),
       point
