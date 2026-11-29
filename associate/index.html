@@ -349,6 +349,42 @@
     .actbar { margin-left: -16px; margin-right: -16px; }
     .actbar button { padding: 11px 12px; }
   }
+  /* ---------- くわしい解説（ボタンを押すと開く） ---------- */
+  .xmore { margin: 12px 0 0; }
+  .xmore > summary { display: block; list-style: none; cursor: pointer; text-align: center; font-weight: 700; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 14px; background: var(--card); }
+  .xmore > summary::-webkit-details-marker { display: none; }
+  .xmore > summary::before { content: "▼ "; }
+  .xmore[open] > summary::before { content: "▲ "; }
+  .xmore > .explain, .xmore > .basics { margin-top: 10px; }
+  .xmore-close { display: block; margin: 10px auto 0; }
+  /* ---------- 進み具合のバー ---------- */
+  .prog { margin: 14px 0 4px; }
+  .prog-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 2px; }
+  .prog-head .lvh { font-weight: 700; }
+  .prog-leg { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: .78rem; color: var(--muted); }
+  .prog i { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .prog .c-ok { background: var(--ok); }
+  .prog .c-re { background: var(--accent); }
+  .prog .c-new { background: var(--line); }
+  .prow { padding: 9px 0; border-top: 1px solid var(--line); }
+  .prow-top { display: flex; align-items: center; gap: 10px; }
+  .prow-name { flex: 0 0 5.2em; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+  label.prow-name { cursor: pointer; }
+  .pbar { flex: 1 1 auto; min-width: 40px; height: 12px; display: flex; overflow: hidden; border-radius: 999px; background: var(--line); }
+  .pbar > span { display: block; height: 100%; }
+  .prow-num { flex: 0 0 auto; font-size: .82rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .prow-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .prog button.pchip { font-size: .82rem; font-weight: 400; padding: 5px 12px; border-radius: 999px; background: var(--card); color: var(--text); border: 1px solid var(--line); box-shadow: none; white-space: nowrap; }
+  .prog button.pchip:not(:disabled):hover { border-color: var(--accent); }
+  .prog button.pchip b { margin-left: 4px; }
+  .prow.off .pbar, .prow.off .prow-num { opacity: .45; }
+  .prow-total .prow-name { padding-left: 2px; }
+  .prog-note { font-size: .78rem; color: var(--muted); margin: 4px 0 0; }
+  /* 狭い画面では、「正解」の札を次の行に置いて、選択肢の文章の幅を保つ */
+  @media (max-width: 600px) {
+    label.opt, .optrow { flex-wrap: wrap; row-gap: 4px; }
+    label.opt .otext, .optrow .otext { flex: 1 1 calc(100% - 5em); }
+  }
 </style>
 </head>
 <body>
@@ -596,10 +632,25 @@
   }
   function explainBlock(q) {
     return h("div", { class: "explain" }, [
-      h("span", { class: "bt", text: "簡潔な解説（要点）" })
+      h("span", { class: "bt", text: "解説" })
     ].concat(annotate(q.explain), [
       h("span", { class: "src", text: "出典（講座）: " + q.src })
     ]));
+  }
+  // くわしい解説は、ボタンを押したときだけ開く（長い解説、または「基礎からの解説」）。無ければ null
+  function detailBlock(q) {
+    var parts = [];
+    if (q.deep || q.basics) parts.push(deepBlock(q));
+    if (!parts.length) return null;
+    var label = h("span", { text: "くわしい解説を読む" });
+    var sum = h("summary", null, [label]);
+    var det = h("details", { class: "xmore" }, [sum].concat(parts));
+    det.appendChild(h("button", { class: "ghost small xmore-close", type: "button", text: "▲ くわしい解説を閉じる", onclick: function () {
+      det.open = false;
+      if (sum.getBoundingClientRect().top < 0) sum.scrollIntoView({ block: "center" });
+    } }));
+    det.addEventListener("toggle", function () { label.textContent = det.open ? "くわしい解説を閉じる" : "くわしい解説を読む"; });
+    return det;
   }
   // AIに質問: 質問文をコピーして、Claude を開く（開いた先の入力欄に事前入力されない場合は、貼り付けてください）
   function copyText(text, msgEl, okMsg) {
@@ -1512,14 +1563,16 @@
         else if (isSel) { r.row.classList.add("wrong"); r.row.appendChild(h("span", { class: "pill ng", text: "✖ あなたの回答" })); }
         else r.row.classList.add("dim");
       });
+      var lastRow = rows[rows.length - 1].row, after = explainBlock(q);
+      lastRow.parentNode.insertBefore(after, lastRow.nextSibling);
       var wbox = whysBox(q, q.options.map(function (op) { return op.id; }), o.sel);
-      if (wbox) { var lastRow = rows[rows.length - 1].row; lastRow.parentNode.insertBefore(wbox, lastRow.nextSibling); }
+      if (wbox) { after.parentNode.insertBefore(wbox, after.nextSibling); after = wbox; }
+      var more = detailBlock(q);
+      if (more) after.parentNode.insertBefore(more, after.nextSibling);
     }
     if (o.sel) mark();
     var body = h("div", null, [
-      h("p", { class: "small", style: "white-space:pre-wrap;margin:8px 0 0", text: "正解: " + answerLetters(q) + "\n" + q.answer.map(function (id) { return "・" + LET.charAt(q.options.indexOf(optById(q, id))) + ". " + optById(q, id).t; }).join("\n") }),
-      explainBlock(q),
-      (q.deep || q.basics) ? deepBlock(q) : null
+      h("p", { class: "small", style: "white-space:pre-wrap;margin:8px 0 0", text: "正解: " + answerLetters(q) + "\n" + q.answer.map(function (id) { return "・" + LET.charAt(q.options.indexOf(optById(q, id))) + ". " + optById(q, id).t; }).join("\n") })
     ]);
     var sum = h("summary", { text: "答えと解説を見る", onclick: function () {
       if (!det.open) {
@@ -1748,6 +1801,49 @@
     return { n: n, bullets: bullets };
   }
 
+  /* ---------- 進み具合（レベルごとの「できた／要復習／まだ」） ---------- */
+  // できた＝直近が「◎ 自信あり」か「○ まあまあ」で正解 ／ 要復習＝直近が「△ あんまり」で正解・不正解・わからない ／ まだ＝未回答
+  var PROG = [{ k: "ok", t: "できた" }, { k: "re", t: "要復習" }, { k: "new", t: "まだ" }];
+  function progState(s) {
+    if (!s) return "new";
+    var lh = lastHist(s);
+    if (s.last === false || (lh && (!lh.ok || lh.unk || lh.conf === 0))) return "re";
+    return "ok";
+  }
+  function progGroups(qs, stats) {
+    var g = { ok: [], re: [], "new": [] };
+    qs.forEach(function (q) { g[progState(stats[q.id])].push(q); });
+    return g;
+  }
+  function progRow(nameEl, qs, stats, label, onPick, cls) {
+    var g = progGroups(qs, stats), total = qs.length, done = g.ok.length + g.re.length;
+    var top = [nameEl];
+    if (!total) {
+      top.push(h("span", { class: "prow-num", style: "color:var(--muted)", text: "これから" }));
+      return h("div", { class: "prow" }, [h("div", { class: "prow-top" }, top)]);
+    }
+    top.push(h("div", { class: "pbar", role: "img", "aria-label": label + ": " + PROG.map(function (p) { return p.t + " " + g[p.k].length + "問"; }).join("、") },
+      PROG.map(function (p) { return h("span", { class: "c-" + p.k, style: "width:" + (g[p.k].length / total * 100) + "%" }); })));
+    top.push(h("span", { class: "prow-num", text: "解いた " + done + " / " + total }));
+    var kids = [h("div", { class: "prow-top" }, top)];
+    if (onPick) kids.push(h("div", { class: "prow-chips" }, PROG.map(function (p) {
+      var n = g[p.k].length;
+      var b = h("button", { class: "pchip", type: "button", "data-g": p.k, title: label + "の「" + p.t + "」から出題する", onclick: function () { onPick(g[p.k], label + "の「" + p.t + "」"); } },
+        [h("i", { class: "c-" + p.k }), p.t, h("b", { text: String(n) })]);
+      if (!n) b.disabled = true;
+      return b;
+    })));
+    return h("div", { class: "prow" + (cls ? " " + cls : "") }, kids);
+  }
+  function progBox(title, rows, withTotal) {
+    var head = h("div", { class: "prog-head" }, [h("span", { class: "lvh", text: title }),
+      h("span", { class: "prog-leg" }, PROG.map(function (p) { return h("span", null, [h("i", { class: "c-" + p.k }), p.t]); }))]);
+    var kids = [head].concat(rows);
+    if (withTotal) kids.push(withTotal);
+    kids.push(h("p", { class: "prog-note", text: "「できた 3」のような内訳を押すと、そのグループから出題します（問題数とタイマーは、下の設定を使います）。できた＝前回「◎ 自信あり」か「○ まあまあ」で正解。要復習＝前回「△ あんまり」で正解・不正解・わからない。" }));
+    return h("div", { class: "prog" }, kids);
+  }
+
   /* ---------- スライダー（数段階から選ぶ） ---------- */
   function slider(title, labels, value) {
     var cur = h("span", { class: "slv" });
@@ -1799,6 +1895,7 @@
     var rc = h("div", { class: "card" });
     rc.appendChild(h("h2", { text: "今日のおすすめ" }));
     rec.bullets.forEach(function (b) { rc.appendChild(h("div", { text: "・" + b })); });
+    if (ALLQ.length) rc.appendChild(progBox("進み具合", [progRow(h("span", { class: "prow-name", text: "全体" }), ALLQ, stats, "全体", function (g, t) { pickGroup(g, t); })]));
     var N_STEPS = [5, 10, 15, 20, 30];
     var PACE_STEPS = [
       { t: "タイマーなし", f: function () { return { on: false }; } },
@@ -1826,6 +1923,14 @@
         sq: p.sq !== false, so: p.so !== false,
         n: N_STEPS[slN.get()], axes: loadAxes(), timer: PACE_STEPS[slPace.get()].f()
       };
+    }
+    // 進み具合の内訳を押したとき: そのグループから出題する（問題数・出題の傾向・タイマーは、今の設定を使う）
+    function pickGroup(qs, label) {
+      var o = quickOpts();
+      setAxes(o.axes);
+      var pick = chooseQuestions(qs, Math.min(o.n, qs.length), "smart");
+      beginRun(pick.qs, o.sq, o.so, pick.reasons, label, o.timer);
+      window.scrollTo(0, 0);
     }
     function quickUpdate() {
       var o = quickOpts(), pool = poolFor(o), n = Math.min(o.n, pool.length);
@@ -2135,14 +2240,15 @@
         else x.label.classList.add("dim");
       });
       var shownOrder = run.optOrder[q.id];
+      card.insertBefore(explainBlock(q), hintEl);
       var wbox = whysBox(q, shownOrder, sel);
       if (wbox) card.insertBefore(wbox, hintEl);
       card.classList.add(ok ? "res-ok" : "res-ng");
       card.insertBefore(h("div", { class: "vbar " + (ok ? "ok" : "ng"), text: unk ? "わからない（不正解として記録します）。正解は " + answerLetters(q, shownOrder) : ok ? "✔ 正解です（" + answerLetters(q, shownOrder) + "）" : "✖ 不正解です。正解は " + answerLetters(q, shownOrder) }), card.firstChild);
       if (ok && conf === 0) feedback.appendChild(h("p", { class: "hint", text: "「△ あんまり」で正解でした。まぐれの可能性があるので、復習の候補に入れておきます。" }));
       if (!ok && !unk && conf === 2) feedback.appendChild(h("p", { class: "hint", text: "「◎ 自信あり」で不正解でした。思い込みの可能性があるので、解説をよく読んで、優先して復習します。" }));
-      feedback.appendChild(explainBlock(q));
-      if (q.deep || q.basics) feedback.appendChild(deepBlock(q));
+      var more = detailBlock(q);
+      if (more) feedback.appendChild(more);
       feedback.appendChild(aiBlock(q, sel, ok, unk, run.optOrder[q.id]));
       hintEl.style.display = "none"; subRow.style.display = "none";
       next.style.display = "";
