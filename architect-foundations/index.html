@@ -199,7 +199,8 @@
   }
   /* 回答ボタン（自信つき） */
   .confrow { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
-  .confrow button { flex: 1 1 0; min-width: 4.6em; padding: 12px 4px; }
+  .confrow button { flex: 1 1 0; min-width: 4.6em; padding: 12px 2px; white-space: nowrap; }
+  @media (max-width: 400px) { .confrow button { font-size: .9rem; } }
   .confrow .unk { flex: 0 0 auto; }
   @media (max-width: 560px) { .confrow .unk { flex: 1 1 100%; } }
   button.primary.big { width: 100%; padding: 14px 16px; font-size: 1.05rem; }
@@ -718,7 +719,7 @@
   function statBadge(s) {
     if (!s) return h("span", { class: "badge", text: "未回答" });
     var lh = s.hist && s.hist.length ? s.hist[s.hist.length - 1] : null;
-    var ct = lh ? (lh.unk ? "　わからない" : lh.conf === 2 ? "　自信あり" : lh.conf === 1 ? "　いまひとつ" : lh.conf === 0 ? "　自信なし" : "") : "";
+    var ct = lh ? (lh.unk ? "　わからない" : lh.conf === 2 ? "　◎ 自信あり" : lh.conf === 1 ? "　○ まあまあ" : lh.conf === 0 ? "　△ あんまり" : "") : "";
     return h("span", { class: "badge " + (s.last ? "ok" : "ng"), text: "前回 " + (s.last ? "○" : "×") + ct + "　正解 " + s.c + "/" + s.n });
   }
 
@@ -869,7 +870,7 @@
     s.n++; if (ok) s.c++;
     s.last = ok; s.lastAt = Date.now();
     var he = { ts: s.lastAt, ok: ok };
-    if (conf != null) he.conf = conf;   // 0=自信なし 1=いまひとつ 2=自信あり
+    if (conf != null) he.conf = conf;   // 0=△あんまり 1=○まあまあ 2=◎自信あり
     if (unk) he.unk = true;             // わからない
     s.hist.push(he);
     if (s.hist.length > 30) s.hist = s.hist.slice(-30);
@@ -1717,8 +1718,8 @@
     var lh = lastHist(s);
     if (!lh) return { add: 0, mult: 1, why: [] };
     if (lh.unk) return { add: 5, mult: 1, why: ["前回はわからなかった"] };
-    if (lh.ok && lh.conf === 0) return { add: 5, mult: 1, why: ["自信なしで正解（まぐれの疑い）"] };   // 「いまひとつ」の正解は、疑わない（ほぼ合っている印）
-    if (!lh.ok && lh.conf === 2) return { add: 7, mult: 1, why: ["自信ありで不正解（思い込みの疑い）"] };
+    if (lh.ok && lh.conf === 0) return { add: 5, mult: 1, why: ["「△ あんまり」で正解（まぐれの疑い）"] };   // 「○ まあまあ」の正解は、疑わない（ほぼ合っている印）
+    if (!lh.ok && lh.conf === 2) return { add: 7, mult: 1, why: ["「◎ 自信あり」で不正解（思い込みの疑い）"] };
     if (lh.ok && lh.conf === 2) return { add: 0, mult: 0.6, why: [] };
     return { add: 0, mult: 1, why: [] };
   }
@@ -1761,6 +1762,14 @@
         if (di.ratio >= 1) { w += (1 + Math.min(di.ratio - 1, 3) * 3) * M("du"); if (M("du") > 0) why.push("復習の期限が来ている"); }
         else w *= Math.pow(0.4 + 0.6 * Math.max(di.ratio, 0), M("du"));   // まだ早い問題は、後回し
       }
+    }
+    // 前回「◎ 自信あり」「○ まあまあ」で正解した問題は「理解している」扱いにして、まだ解いていない問題より低くする。
+    // 上限は、未回答のポイントの 70%（○）／50%（◎）。時間がたつほど上限に近づくが、超えない。
+    // 「復習を中心に」（新しい問題の軸が 0）のときは、適用しない。
+    var lu = lastHist(s);
+    if (lu && lu.ok && !lu.unk && lu.conf !== 0 && s.last !== false && M("nw") > 0) {
+      var top = (1 + 4 * M("nw")) * (lu.conf === 2 ? 0.5 : 0.7);
+      w = Math.min(w, top * w / (w + 2));
     }
     if (ctx.wts && ctx.wts[dom] != null && ctx.wmax) {
       w *= Math.pow(0.7 + 0.6 * ctx.wts[dom] / ctx.wmax, M("wt"));
@@ -1876,7 +1885,7 @@
       if (unseen) bullets.push("まだ解いていない問題が " + unseen + " 問（全 " + total + " 問中）あります。");
       if (lastWrong) bullets.push("前回まちがえた問題が " + lastWrong + " 問あります。早めに復習すると、定着しやすくなります。");
       var shaky = LQ.filter(function (q) { var s = stats[q.id]; return s && s.last !== false && riskInfo(s).add > 0; }).length;
-      if (shaky) bullets.push("自信なしで正解（まぐれの疑い）・わからなかった問題が " + shaky + " 問あります（「自信なし」で正解した、または「わからない」を選んだ問題です）。");
+      if (shaky) bullets.push("「△ あんまり」で正解（まぐれの疑い）・わからなかった問題が " + shaky + " 問あります（「△ あんまり」で正解した、または「わからない」を選んだ問題です）。");
       var nowT = Date.now();
       var dueN = LQ.filter(function (q) { var s1 = stats[q.id]; var di = s1 && dueInfo(s1, nowT); return di && di.ratio >= 1; }).length;
       if (dueN) bullets.push("復習の期限が来ている問題が " + dueN + " 問あります（前回から、目安の間隔があいた問題です）。");
@@ -2034,7 +2043,7 @@
       { v: "all", t: "すべて" },
       { v: "retry", t: "未回答、または前回まちがえた問題だけ" },
       { v: "ever", t: "過去に1度でもまちがえた問題だけ" },
-      { v: "review", t: "復習候補だけ（自信なしで正解・わからなかった・まちがえた問題）" }
+      { v: "review", t: "復習候補だけ（「△ あんまり」で正解・わからなかった・まちがえた問題）" }
     ];
     var scopeRadios = scopes.map(function (sc) {
       var r = h("input", { type: "radio", name: "scope", value: sc.v });
@@ -2060,12 +2069,12 @@
 
     // 出題のポイント（視点ごとの重み）。上の「出題の傾向」は、これらをまとめて動かす近道です
     card.appendChild(h("h2", { style: "font-size:.95rem", text: "出題のポイント（視点ごとの重み）" }));
-    card.appendChild(h("p", { class: "small", text: "問題ごとに、視点ごとのポイントを足して、合計が高いほど、選ばれやすくなります（最後は、くじで決めます）。上の「出題の傾向」を動かすと、ここも一緒に動きます。ここを直接さわると、上は「カスタム」になります。" }));
+    card.appendChild(h("p", { class: "small", text: "問題ごとに、視点ごとのポイントを足して、合計が高いほど、選ばれやすくなります（最後は、くじで決めます）。上の「出題の傾向」を動かすと、ここも一緒に動きます。ここを直接さわると、上は「カスタム」になります。前回「◎ 自信あり」「○ まあまあ」で正解した問題は、まだ解いていない問題より選ばれにくくします（「復習を中心に」のときを除く）。" }));
     var LV = ["使わない", "弱め", "ふつう", "強め", "最大"];
     var AX_DEFS = [
       { k: "nw", t: "まだ解いていない問題" },
       { k: "ms", t: "まちがえた問題（前回・過去・正答率が低い）" },
-      { k: "sk", t: "自信のズレ（自信なしで正解・思い込み・わからない）" },
+      { k: "sk", t: "自信のズレ（「△ あんまり」で正解・思い込み・わからない）" },
       { k: "du", t: "復習の期限（忘れかけた頃に出す）" },
       { k: "dm", t: "苦手な分野" },
       { k: "wt", t: "配点の大きい分野" },
@@ -2244,10 +2253,10 @@
       inputs.push({ input: input, label: label, o: o });
       card.appendChild(label);
     });
-    // 回答ボタン: 回答と、自信（自信あり／いまひとつ／自信なし）を、同時に記録します。「わからない」はいつでも押せます。
+    // 回答ボタン: 回答と、自信（◎ 自信あり／○ まあまあ／△ あんまり）を、同時に記録します。「わからない」はいつでも押せます。
     var confBtns = [];
     var submit = h("div", { class: "confrow" });
-    [[2, "自信あり", "conf conf2"], [1, "いまひとつ", "conf conf1"], [0, "自信なし", "conf conf0"]].forEach(function (d) {
+    [[2, "◎ 自信あり", "conf conf2"], [1, "○ まあまあ", "conf conf1"], [0, "△ あんまり", "conf conf0"]].forEach(function (d) {
       var b = h("button", { class: d[2], text: d[1], disabled: "disabled", onclick: function () { doSubmit(d[0], false); } });
       confBtns.push(b); submit.appendChild(b);
     });
@@ -2307,8 +2316,8 @@
       if (wbox) card.insertBefore(wbox, hintEl);
       card.classList.add(ok ? "res-ok" : "res-ng");
       card.insertBefore(h("div", { class: "vbar " + (ok ? "ok" : "ng"), text: unk ? "わからない（不正解として記録します）。正解は " + answerLetters(q, shownOrder) : ok ? "✔ 正解です（" + answerLetters(q, shownOrder) + "）" : "✖ 不正解です。正解は " + answerLetters(q, shownOrder) }), card.firstChild);
-      if (ok && conf === 0) feedback.appendChild(h("p", { class: "hint", text: "自信なしで正解でした。まぐれの可能性があるので、復習の候補に入れておきます。" }));
-      if (!ok && !unk && conf === 2) feedback.appendChild(h("p", { class: "hint", text: "自信ありで不正解でした。思い込みの可能性があるので、解説をよく読んで、優先して復習します。" }));
+      if (ok && conf === 0) feedback.appendChild(h("p", { class: "hint", text: "「△ あんまり」で正解でした。まぐれの可能性があるので、復習の候補に入れておきます。" }));
+      if (!ok && !unk && conf === 2) feedback.appendChild(h("p", { class: "hint", text: "「◎ 自信あり」で不正解でした。思い込みの可能性があるので、解説をよく読んで、優先して復習します。" }));
       if (q.deep || q.basics) feedback.appendChild(deepBlock(q));
       feedback.appendChild(aiBlock(q, sel, ok, unk, run.optOrder[q.id]));
       hintEl.style.display = "none"; subRow.style.display = "none";
