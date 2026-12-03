@@ -385,6 +385,15 @@
     label.opt, .optrow { flex-wrap: wrap; row-gap: 4px; }
     label.opt .otext, .optrow .otext { flex: 1 1 calc(100% - 5em); }
   }
+  /* ---------- 問題文の意味（場面・聞かれていること・用語） ---------- */
+  .mean { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--card); white-space: normal; }
+  .mean .bt { display: block; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .mean .mrow { margin: 6px 0; line-height: 1.85; }
+  .mean .mrow > b { display: inline-block; font-size: .78rem; margin-right: 8px; color: var(--accent); }
+  .mean .mul { margin: 4px 0 0; padding-left: 1.3em; line-height: 1.8; }
+  .mean .mul li { margin: 3px 0; }
+  details.mean-pre > summary { font-weight: 700; }
+  details.mean-pre[open] > summary { margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -619,8 +628,8 @@
     var sec = function (title, node) { box.appendChild(h("h4", { class: "dsec", text: title })); box.appendChild(node); };
     var para = function (t) { return h("p", { class: "dp" }, annotate(t)); };
     var bullets = function (arr) { return h("ul", { class: "dul" }, arr.map(function (t) { return h("li", null, annotate(t)); })); };
-    if (d.bg && d.bg.length) sec("背景（用語と前提）", h("div", null, d.bg.map(function (x) { return h("p", { class: "dp" }, [h("strong", { text: x.t + "：" })].concat(annotate(x.d))); })));
-    if (d.meaning) sec("問題の意味", para(d.meaning));
+    if (!q.mean && d.bg && d.bg.length) sec("背景（用語と前提）", h("div", null, d.bg.map(function (x) { return h("p", { class: "dp" }, [h("strong", { text: x.t + "：" })].concat(annotate(x.d))); })));
+    if (!q.mean && d.meaning) sec("問題の意味", para(d.meaning));
     if (d.answer) sec("正解の意味", para(d.answer));
     if (q.figs && q.figs.length) sec("イメージ（図とサンプル）", figsNode(q));
     if (d.others && d.others.length && !q.ox) sec("ほかの選択肢が違う理由", h("ul", { class: "dul" }, d.others.map(function (x) { return h("li", null, [h("strong", { text: x.t }), "　→　"].concat(annotate(x.d))); })));
@@ -636,6 +645,25 @@
     ].concat(annotate(q.explain), [
       h("span", { class: "src", text: "出典（講座）: " + q.src })
     ]));
+  }
+  // 問題文の意味（場面・聞かれていること・用語）。答えは書かない。データが無ければ null
+  function meanBlock(q) {
+    var m = q.mean;
+    if (!m) return null;
+    var row = function (label, nodes) { return h("p", { class: "mrow" }, [h("b", { text: label })].concat(nodes)); };
+    var kids = [h("span", { class: "bt", text: "問題文の意味" }), row(m.q ? "場面" : "意味", annotate(m.s))];
+    if (m.q) kids.push(row("聞かれていること", annotate(m.q)));
+    if (m.t && m.t.length) kids.push(h("div", { class: "mrow" }, [h("b", { text: "用語" }), h("ul", { class: "mul" }, m.t.map(function (t) {
+      return h("li", null, [h("strong", { text: t[0] + "：" }), t[1]]);
+    }))]));
+    return h("div", { class: "mean" }, kids);
+  }
+  // 答える前に、問題文の意味だけを開くボタン（答えは出ない）。開いたときに作る
+  function meanPre(q) {
+    if (!q.mean) return null;
+    var det = h("details", { class: "more mean-pre" }, [h("summary", { text: "問題の意味を見る（答えは出ません）" })]), built = false;
+    det.addEventListener("toggle", function () { if (det.open && !built) { built = true; det.appendChild(meanBlock(q)); } });
+    return det;
   }
   // くわしい解説は、ボタンを押したときだけ開く（長い解説、または「基礎からの解説」）。無ければ null
   function detailBlock(q) {
@@ -1567,6 +1595,8 @@
       lastRow.parentNode.insertBefore(after, lastRow.nextSibling);
       var wbox = whysBox(q, q.options.map(function (op) { return op.id; }), o.sel);
       if (wbox) { after.parentNode.insertBefore(wbox, after.nextSibling); after = wbox; }
+      var mb = meanBlock(q);
+      if (mb) { after.parentNode.insertBefore(mb, after.nextSibling); after = mb; }
       var more = detailBlock(q);
       if (more) after.parentNode.insertBefore(more, after.nextSibling);
     }
@@ -2193,6 +2223,8 @@
     var isLast = idx + 1 >= run.order.length;
     var next = h("button", { class: "primary", text: (isLast ? "結果を見る" : "次の問題へ") + " ▶", style: "display:none" });
     var hintEl = h("p", { class: "hint", style: "margin-top:12px", text: "答えを選んだら、いまの自信のボタンで回答します。見当がつかないときは「わからない」を押してください。" });
+    var mp = meanPre(q);
+    if (mp) card.appendChild(mp);
     card.appendChild(hintEl);
     var subRow = h("div", { class: "row", style: "margin-top:4px" }, [submit]);
     card.appendChild(subRow);
@@ -2243,6 +2275,9 @@
       card.insertBefore(explainBlock(q), hintEl);
       var wbox = whysBox(q, shownOrder, sel);
       if (wbox) card.insertBefore(wbox, hintEl);
+      if (mp && mp.parentNode) mp.parentNode.removeChild(mp);
+      var mb = meanBlock(q);
+      if (mb) card.insertBefore(mb, hintEl);
       card.classList.add(ok ? "res-ok" : "res-ng");
       card.insertBefore(h("div", { class: "vbar " + (ok ? "ok" : "ng"), text: unk ? "わからない（不正解として記録します）。正解は " + answerLetters(q, shownOrder) : ok ? "✔ 正解です（" + answerLetters(q, shownOrder) + "）" : "✖ 不正解です。正解は " + answerLetters(q, shownOrder) }), card.firstChild);
       if (ok && conf === 0) feedback.appendChild(h("p", { class: "hint", text: "「△ あんまり」で正解でした。まぐれの可能性があるので、復習の候補に入れておきます。" }));
