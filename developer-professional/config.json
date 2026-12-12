@@ -1,0 +1,74 @@
+{
+  "title": "Claude Developer Professional 練習問題",
+  "subtitle": "読み物と練習問題です。公式の試験問題ではありません。",
+  "storagePrefix": "claudeDeveloperProQuiz",
+  "syncKey": "developerPro",
+  "domains": [
+    {
+      "name": "統合・信頼性・根拠づけ",
+      "weight": 20
+    },
+    {
+      "name": "エージェント設計・連携",
+      "weight": 17
+    },
+    {
+      "name": "可観測性・監視",
+      "weight": 12
+    },
+    {
+      "name": "評価・品質保証",
+      "weight": 12
+    },
+    {
+      "name": "実行時の防御・セキュリティ",
+      "weight": 11
+    },
+    {
+      "name": "デバッグ・障害対応",
+      "weight": 10
+    },
+    {
+      "name": "エージェント群の運用",
+      "weight": 10
+    },
+    {
+      "name": "コストと遅延の最適化",
+      "weight": 8
+    }
+  ],
+  "timer": {
+    "answerSec": 90,
+    "reviewSec": 180
+  },
+  "firebase": {
+    "apiKey": "AIzaSyD1xfrxa8GI1MG7HmV78iB-Bw4K8awo8tU",
+    "projectId": "claude-quiz-sync"
+  },
+  "levels": [
+    {
+      "id": "intro",
+      "name": "入門",
+      "goal": "言葉が分かる",
+      "form": "2択・○×"
+    },
+    {
+      "id": "basic",
+      "name": "初級",
+      "goal": "使い分けが分かる",
+      "form": "3択・1〜2文で短い"
+    },
+    {
+      "id": "middle",
+      "name": "中級",
+      "goal": "場面を読んで判断する",
+      "form": "3択・2〜4文の状況、惜しい選択肢"
+    },
+    {
+      "id": "exam",
+      "name": "実戦",
+      "goal": "試験の形に慣れる",
+      "form": "長い状況、4択や複数選択"
+    }
+  ]
+}
